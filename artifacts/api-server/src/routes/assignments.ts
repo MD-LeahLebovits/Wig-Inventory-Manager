@@ -5,38 +5,45 @@ import { z } from "zod";
 const router: IRouter = Router();
 
 const createAssignmentSchema = z.object({
-  wigId: z.number().int(),
-  sellerId: z.number().int(),
+  wigId: z.string(),
+  sellerId: z.string(),
 });
 
 const updateStatusSchema = z.object({
   status: z.enum(["sold", "returned"]),
 });
 
-function formatAssignment(a: any) {
+function mapWig(w: any, status = "assigned") {
+  return w ? {
+    id: w.id,
+    style: w.name,
+    color: w.color,
+    size: w.size,
+    costPrice: w.cost !== undefined && w.cost !== null ? parseFloat(w.cost) : null,
+    sellingPrice: w.price !== null ? parseFloat(w.price) : null,
+    status,
+    createdAt: w.created_at,
+  } : undefined;
+}
+
+function mapSeller(s: any) {
+  if (!s) return undefined;
+  const name = [s.first_name, s.last_name].filter(Boolean).join(" ");
+  const contactInfo = [s.phone_1, s.phone_2, s.email].filter(Boolean).join(" | ");
+  return { id: s.id, name, contactInfo, createdAt: s.created_at };
+}
+
+function mapAssignment(a: any) {
+  const status = a.status === "active" ? "assigned" : a.status;
   return {
     id: a.id,
     wigId: a.wig_id,
     sellerId: a.seller_id,
-    status: a.status,
+    status,
     assignedAt: a.assigned_at,
-    updatedAt: a.updated_at,
-    wig: a.wigs ? {
-      id: a.wigs.id,
-      style: a.wigs.style,
-      color: a.wigs.color,
-      size: a.wigs.size,
-      costPrice: parseFloat(a.wigs.cost_price),
-      sellingPrice: parseFloat(a.wigs.selling_price),
-      status: a.wigs.status,
-      createdAt: a.wigs.created_at,
-    } : undefined,
-    seller: a.sellers ? {
-      id: a.sellers.id,
-      name: a.sellers.name,
-      contactInfo: a.sellers.contact_info,
-      createdAt: a.sellers.created_at,
-    } : undefined,
+    updatedAt: a.sold_at ?? a.returned_at ?? a.assigned_at,
+    wig: mapWig(a.wigs, status),
+    seller: mapSeller(a.sellers),
   };
 }
 
@@ -46,71 +53,58 @@ router.get("/", async (_req, res) => {
     .select("*, wigs(*), sellers(*)")
     .order("assigned_at", { ascending: true });
   if (error) return res.status(500).json({ error: error.message });
-  res.json((data ?? []).map(formatAssignment));
+  res.json((data ?? []).map(mapAssignment));
 });
 
 router.post("/", async (req, res) => {
   const parsed = createAssignmentSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues });
 
+  // Check wig exists
   const { data: wig, error: wigError } = await supabase
-    .from("wigs")
-    .select("*")
-    .eq("id", parsed.data.wigId)
-    .single();
-
+    .from("wigs").select("*").eq("id", parsed.data.wigId).single();
   if (wigError || !wig) return res.status(404).json({ error: "Wig not found" });
-  if (wig.status !== "available") return res.status(400).json({ error: "Wig is not available for assignment" });
 
-  await supabase.from("wigs").update({ status: "assigned" }).eq("id", parsed.data.wigId);
+  // Check if wig already has an active assignment
+  const { data: existingAssignment } = await supabase
+    .from("assignments")
+    .select("id")
+    .eq("wig_id", parsed.data.wigId)
+    .eq("status", "active")
+    .maybeSingle();
+  if (existingAssignment) return res.status(400).json({ error: "Wig is already assigned to a seller" });
 
   const { data, error } = await supabase
     .from("assignments")
-    .insert({ wig_id: parsed.data.wigId, seller_id: parsed.data.sellerId, status: "assigned" })
+    .insert({ wig_id: parsed.data.wigId, seller_id: parsed.data.sellerId, status: "active" })
     .select("*, wigs(*), sellers(*)")
     .single();
 
   if (error) return res.status(500).json({ error: error.message });
-  res.status(201).json(formatAssignment(data));
+  res.status(201).json(mapAssignment(data));
 });
 
 router.patch("/:id/status", async (req, res) => {
   const parsed = updateStatusSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues });
 
-  const { data: existing, error: fetchError } = await supabase
-    .from("assignments")
-    .select("*")
-    .eq("id", req.params.id)
-    .single();
-
-  if (fetchError || !existing) return res.status(404).json({ error: "Assignment not found" });
+  const now = new Date().toISOString();
+  const updateFields: any = { status: parsed.data.status };
+  if (parsed.data.status === "sold") updateFields.sold_at = now;
+  if (parsed.data.status === "returned") updateFields.returned_at = now;
 
   const { data, error } = await supabase
     .from("assignments")
-    .update({ status: parsed.data.status, updated_at: new Date().toISOString() })
+    .update(updateFields)
     .eq("id", req.params.id)
     .select("*, wigs(*), sellers(*)")
     .single();
 
   if (error) return res.status(500).json({ error: error.message });
-
-  await supabase.from("wigs").update({ status: parsed.data.status }).eq("id", existing.wig_id);
-
-  res.json(formatAssignment(data));
+  res.json(mapAssignment(data));
 });
 
 router.delete("/:id", async (req, res) => {
-  const { data: existing } = await supabase
-    .from("assignments")
-    .select("wig_id, status")
-    .eq("id", req.params.id)
-    .single();
-
-  if (existing && existing.status === "assigned") {
-    await supabase.from("wigs").update({ status: "available" }).eq("id", existing.wig_id);
-  }
-
   const { error } = await supabase.from("assignments").delete().eq("id", req.params.id);
   if (error) return res.status(500).json({ error: error.message });
   res.status(204).send();

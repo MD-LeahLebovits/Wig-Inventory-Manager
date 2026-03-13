@@ -8,76 +8,77 @@ const createWigSchema = z.object({
   style: z.string().min(1),
   color: z.string().min(1),
   size: z.string().min(1),
-  costPrice: z.number().positive(),
+  costPrice: z.number().nullable().optional(),
   sellingPrice: z.number().positive(),
 });
 
-router.get("/", async (_req, res) => {
-  const { data, error } = await supabase
-    .from("wigs")
-    .select("*")
-    .order("created_at", { ascending: true });
-  if (error) return res.status(500).json({ error: error.message });
-  const mapped = (data ?? []).map((w: any) => ({
+function mapWig(w: any, status = "available") {
+  return {
     id: w.id,
-    style: w.style,
+    style: w.name,
     color: w.color,
     size: w.size,
-    costPrice: parseFloat(w.cost_price),
-    sellingPrice: parseFloat(w.selling_price),
-    status: w.status,
+    costPrice: w.cost !== undefined && w.cost !== null ? parseFloat(w.cost) : null,
+    sellingPrice: w.price !== null ? parseFloat(w.price) : null,
+    status,
     createdAt: w.created_at,
-  }));
-  res.json(mapped);
+  };
+}
+
+async function getWigStatusMap() {
+  const { data: assignments } = await supabase
+    .from("assignments")
+    .select("wig_id, status");
+  const map: Record<string, string> = {};
+  for (const a of assignments ?? []) {
+    const existing = map[a.wig_id];
+    const newStatus = a.status === "active" ? "assigned" : a.status;
+    // Priority: assigned > sold > returned > available
+    if (!existing || newStatus === "assigned" || (newStatus === "sold" && existing !== "assigned")) {
+      map[a.wig_id] = newStatus;
+    }
+  }
+  return map;
+}
+
+router.get("/", async (_req, res) => {
+  const [{ data: wigs, error }, statusMap] = await Promise.all([
+    supabase.from("wigs").select("*").order("created_at", { ascending: true }),
+    getWigStatusMap(),
+  ]);
+  if (error) return res.status(500).json({ error: error.message });
+  res.json((wigs ?? []).map((w: any) => mapWig(w, statusMap[w.id] ?? "available")));
 });
 
 router.get("/:id", async (req, res) => {
-  const { data, error } = await supabase
-    .from("wigs")
-    .select("*")
-    .eq("id", req.params.id)
-    .single();
+  const [{ data: wig, error }, statusMap] = await Promise.all([
+    supabase.from("wigs").select("*").eq("id", req.params.id).single(),
+    getWigStatusMap(),
+  ]);
   if (error) return res.status(404).json({ error: "Wig not found" });
-  res.json({
-    id: data.id,
-    style: data.style,
-    color: data.color,
-    size: data.size,
-    costPrice: parseFloat(data.cost_price),
-    sellingPrice: parseFloat(data.selling_price),
-    status: data.status,
-    createdAt: data.created_at,
-  });
+  res.json(mapWig(wig, statusMap[wig.id] ?? "available"));
 });
 
 router.post("/", async (req, res) => {
   const parsed = createWigSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues });
 
+  const insertData: any = {
+    name: parsed.data.style,
+    color: parsed.data.color,
+    size: parsed.data.size,
+    price: parsed.data.sellingPrice,
+    created_at: new Date().toISOString(),
+  };
+
   const { data, error } = await supabase
     .from("wigs")
-    .insert({
-      style: parsed.data.style,
-      color: parsed.data.color,
-      size: parsed.data.size,
-      cost_price: parsed.data.costPrice,
-      selling_price: parsed.data.sellingPrice,
-      status: "available",
-    })
+    .insert(insertData)
     .select()
     .single();
 
   if (error) return res.status(500).json({ error: error.message });
-  res.status(201).json({
-    id: data.id,
-    style: data.style,
-    color: data.color,
-    size: data.size,
-    costPrice: parseFloat(data.cost_price),
-    sellingPrice: parseFloat(data.selling_price),
-    status: data.status,
-    createdAt: data.created_at,
-  });
+  res.status(201).json(mapWig(data, "available"));
 });
 
 router.delete("/:id", async (req, res) => {
