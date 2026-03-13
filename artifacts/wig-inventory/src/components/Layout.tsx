@@ -20,7 +20,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="h-16 flex items-center px-6 border-b border-slate-100">
           <div className="flex items-center gap-3">
             <img src={`${import.meta.env.BASE_URL}images/logo.png`} alt="WigCo" className="w-8 h-8 rounded-lg" />
-            <span className="font-display font-bold text-lg tracking-tight text-slate-900">WigCo Pro</span>
+            <span className="font-display font-bold text-2xl tracking-normal text-primary drop-shadow-sm">It's All About Hair</span>
           </div>
         </div>
         
