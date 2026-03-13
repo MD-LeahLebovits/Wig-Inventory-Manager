@@ -1,15 +1,21 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Wig Wholesale Inventory Management API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: wigs
+    description: Wig inventory operations
+  - name: sellers
+    description: Seller management operations
+  - name: assignments
+    description: Assignment operations
+
 paths:
   /healthz:
     get:
@@ -24,6 +30,205 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /wigs:
+    get:
+      operationId: getWigs
+      tags: [wigs]
+      summary: Get all wigs
+      responses:
+        "200":
+          description: List of wigs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Wig"
+    post:
+      operationId: createWig
+      tags: [wigs]
+      summary: Create a new wig
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWigInput"
+      responses:
+        "201":
+          description: Wig created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wig"
+
+  /wigs/{id}:
+    get:
+      operationId: getWig
+      tags: [wigs]
+      summary: Get a wig by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Wig found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wig"
+        "404":
+          description: Wig not found
+    delete:
+      operationId: deleteWig
+      tags: [wigs]
+      summary: Delete a wig
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Wig deleted
+
+  /sellers:
+    get:
+      operationId: getSellers
+      tags: [sellers]
+      summary: Get all sellers
+      responses:
+        "200":
+          description: List of sellers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Seller"
+    post:
+      operationId: createSeller
+      tags: [sellers]
+      summary: Create a new seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSellerInput"
+      responses:
+        "201":
+          description: Seller created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Seller"
+
+  /sellers/{id}:
+    delete:
+      operationId: deleteSeller
+      tags: [sellers]
+      summary: Delete a seller
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Seller deleted
+
+  /assignments:
+    get:
+      operationId: getAssignments
+      tags: [assignments]
+      summary: Get all assignments
+      responses:
+        "200":
+          description: List of assignments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Assignment"
+    post:
+      operationId: createAssignment
+      tags: [assignments]
+      summary: Assign a wig to a seller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAssignmentInput"
+      responses:
+        "201":
+          description: Assignment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+
+  /assignments/{id}/status:
+    patch:
+      operationId: updateAssignmentStatus
+      tags: [assignments]
+      summary: Update assignment status (mark sold or returned)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAssignmentStatusInput"
+      responses:
+        "200":
+          description: Assignment updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Assignment"
+
+  /assignments/{id}:
+    delete:
+      operationId: deleteAssignment
+      tags: [assignments]
+      summary: Delete an assignment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Assignment deleted
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [health]
+      summary: Get dashboard summary statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +239,164 @@ components:
       required:
         - status
 
+    Wig:
+      type: object
+      properties:
+        id:
+          type: integer
+        style:
+          type: string
+        color:
+          type: string
+        size:
+          type: string
+        costPrice:
+          type: number
+        sellingPrice:
+          type: number
+        status:
+          type: string
+          enum: [available, assigned, sold, returned]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - style
+        - color
+        - size
+        - costPrice
+        - sellingPrice
+        - status
+        - createdAt
+
+    CreateWigInput:
+      type: object
+      properties:
+        style:
+          type: string
+        color:
+          type: string
+        size:
+          type: string
+        costPrice:
+          type: number
+        sellingPrice:
+          type: number
+      required:
+        - style
+        - color
+        - size
+        - costPrice
+        - sellingPrice
+
+    Seller:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        contactInfo:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - contactInfo
+        - createdAt
+
+    CreateSellerInput:
+      type: object
+      properties:
+        name:
+          type: string
+        contactInfo:
+          type: string
+      required:
+        - name
+        - contactInfo
+
+    Assignment:
+      type: object
+      properties:
+        id:
+          type: integer
+        wigId:
+          type: integer
+        sellerId:
+          type: integer
+        status:
+          type: string
+          enum: [assigned, sold, returned]
+        assignedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        wig:
+          $ref: "#/components/schemas/Wig"
+        seller:
+          $ref: "#/components/schemas/Seller"
+      required:
+        - id
+        - wigId
+        - sellerId
+        - status
+        - assignedAt
+        - updatedAt
+
+    CreateAssignmentInput:
+      type: object
+      properties:
+        wigId:
+          type: integer
+        sellerId:
+          type: integer
+      required:
+        - wigId
+        - sellerId
+
+    UpdateAssignmentStatusInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [sold, returned]
+      required:
+        - status
+
+    DashboardStats:
+      type: object
+      properties:
+        totalWigs:
+          type: integer
+        availableWigs:
+          type: integer
+        assignedWigs:
+          type: integer
+        soldWigs:
+          type: integer
+        returnedWigs:
+          type: integer
+        totalSellers:
+          type: integer
+        totalRevenue:
+          type: number
+        totalCost:
+          type: number
+        totalProfit:
+          type: number
+      required:
+        - totalWigs
+        - availableWigs
+        - assignedWigs
+        - soldWigs
+        - returnedWigs
+        - totalSellers
+        - totalRevenue
+        - totalCost
+        - totalProfit

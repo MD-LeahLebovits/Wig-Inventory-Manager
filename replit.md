@@ -16,6 +16,31 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Application
+
+**Wig Wholesale Inventory Management App** — A full-stack app for managing wig wholesale inventory.
+
+### Features
+- **Dashboard**: Summary stats (total wigs, available/assigned/sold/returned, sellers, revenue, cost, profit) with charts
+- **Inventory**: Add wigs with style/color/size/cost price/selling price; view and delete wigs
+- **Sellers**: Add sellers with name/contact info; view and delete sellers
+- **Assignments**: Assign available wigs to sellers; mark as sold or returned; delete assignments
+
+### Artifact
+- Frontend: `artifacts/wig-inventory` (React + Vite at `/`)
+- Backend: `artifacts/api-server` (Express at `/api`)
+
+### API Routes
+- `GET/POST /api/wigs`, `DELETE /api/wigs/:id`
+- `GET/POST /api/sellers`, `DELETE /api/sellers/:id`
+- `GET/POST /api/assignments`, `PATCH /api/assignments/:id/status`, `DELETE /api/assignments/:id`
+- `GET /api/dashboard/stats`
+
+### DB Schema
+- `wigs` table: id, style, color, size, cost_price, selling_price, status (available/assigned/sold/returned), created_at
+- `sellers` table: id, name, contact_info, created_at
+- `assignments` table: id, wig_id, seller_id, status (assigned/sold/returned), assigned_at, updated_at
+
 ## Structure
 
 ```text

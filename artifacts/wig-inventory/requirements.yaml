@@ -1,0 +1,18 @@
+packages:
+  "recharts": "Required for dashboard analytics charts"
+  "framer-motion": "Required for smooth page transitions and beautiful modal animations"
+  "clsx": "Required for conditional tailwind class merging"
+  "tailwind-merge": "Required for tailwind class deduplication"
+  "lucide-react": "Required for beautiful iconography"
+
+images:
+  - path: "artifacts/wig-inventory/public/images/logo.png"
+    description: "Minimalist, professional corporate logo for a business called WigCo, geometric icon, slate blue and navy, transparent background"
+    aspect_ratio: "1:1"
+  - path: "artifacts/wig-inventory/public/images/auth-bg.png"
+    description: "Abstract architectural background with soft studio lighting, professional corporate environment, muted slate and blue tones"
+    aspect_ratio: "16:9"
+
+notes:
+  - Using generated Orval hooks from @workspace/api-client-react.
+  - Relying on backend schema mapping for statuses.
