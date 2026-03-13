@@ -1,7 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db } from "@workspace/db";
-import { wigsTable } from "@workspace/db/schema";
-import { eq } from "drizzle-orm";
+import { supabase } from "../lib/supabase";
 import { z } from "zod";
 
 const router: IRouter = Router();
@@ -10,65 +8,82 @@ const createWigSchema = z.object({
   style: z.string().min(1),
   color: z.string().min(1),
   size: z.string().min(1),
-  costPrice: z.union([z.string(), z.number()]).transform(v => String(v)),
-  sellingPrice: z.union([z.string(), z.number()]).transform(v => String(v)),
+  costPrice: z.number().positive(),
+  sellingPrice: z.number().positive(),
 });
 
 router.get("/", async (_req, res) => {
-  try {
-    const wigs = await db.select().from(wigsTable).orderBy(wigsTable.createdAt);
-    const mapped = wigs.map(w => ({
-      ...w,
-      costPrice: parseFloat(w.costPrice),
-      sellingPrice: parseFloat(w.sellingPrice),
-      createdAt: w.createdAt.toISOString(),
-    }));
-    res.json(mapped);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Internal server error" });
-  }
+  const { data, error } = await supabase
+    .from("wigs")
+    .select("*")
+    .order("created_at", { ascending: true });
+  if (error) return res.status(500).json({ error: error.message });
+  const mapped = (data ?? []).map((w: any) => ({
+    id: w.id,
+    style: w.style,
+    color: w.color,
+    size: w.size,
+    costPrice: parseFloat(w.cost_price),
+    sellingPrice: parseFloat(w.selling_price),
+    status: w.status,
+    createdAt: w.created_at,
+  }));
+  res.json(mapped);
 });
 
 router.get("/:id", async (req, res) => {
-  try {
-    const id = parseInt(req.params.id);
-    const [wig] = await db.select().from(wigsTable).where(eq(wigsTable.id, id));
-    if (!wig) return res.status(404).json({ error: "Wig not found" });
-    res.json({ ...wig, costPrice: parseFloat(wig.costPrice), sellingPrice: parseFloat(wig.sellingPrice), createdAt: wig.createdAt.toISOString() });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Internal server error" });
-  }
+  const { data, error } = await supabase
+    .from("wigs")
+    .select("*")
+    .eq("id", req.params.id)
+    .single();
+  if (error) return res.status(404).json({ error: "Wig not found" });
+  res.json({
+    id: data.id,
+    style: data.style,
+    color: data.color,
+    size: data.size,
+    costPrice: parseFloat(data.cost_price),
+    sellingPrice: parseFloat(data.selling_price),
+    status: data.status,
+    createdAt: data.created_at,
+  });
 });
 
 router.post("/", async (req, res) => {
-  try {
-    const parsed = createWigSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: parsed.error.issues });
-    const [wig] = await db.insert(wigsTable).values({
+  const parsed = createWigSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues });
+
+  const { data, error } = await supabase
+    .from("wigs")
+    .insert({
       style: parsed.data.style,
       color: parsed.data.color,
       size: parsed.data.size,
-      costPrice: parsed.data.costPrice,
-      sellingPrice: parsed.data.sellingPrice,
-    }).returning();
-    res.status(201).json({ ...wig, costPrice: parseFloat(wig.costPrice), sellingPrice: parseFloat(wig.sellingPrice), createdAt: wig.createdAt.toISOString() });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Internal server error" });
-  }
+      cost_price: parsed.data.costPrice,
+      selling_price: parsed.data.sellingPrice,
+      status: "available",
+    })
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.status(201).json({
+    id: data.id,
+    style: data.style,
+    color: data.color,
+    size: data.size,
+    costPrice: parseFloat(data.cost_price),
+    sellingPrice: parseFloat(data.selling_price),
+    status: data.status,
+    createdAt: data.created_at,
+  });
 });
 
 router.delete("/:id", async (req, res) => {
-  try {
-    const id = parseInt(req.params.id);
-    await db.delete(wigsTable).where(eq(wigsTable.id, id));
-    res.status(204).send();
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Internal server error" });
-  }
+  const { error } = await supabase.from("wigs").delete().eq("id", req.params.id);
+  if (error) return res.status(500).json({ error: error.message });
+  res.status(204).send();
 });
 
 export default router;

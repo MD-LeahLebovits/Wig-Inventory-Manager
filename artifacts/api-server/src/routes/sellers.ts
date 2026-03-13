@@ -1,7 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db } from "@workspace/db";
-import { sellersTable } from "@workspace/db/schema";
-import { eq } from "drizzle-orm";
+import { supabase } from "../lib/supabase";
 import { z } from "zod";
 
 const router: IRouter = Router();
@@ -12,39 +10,43 @@ const createSellerSchema = z.object({
 });
 
 router.get("/", async (_req, res) => {
-  try {
-    const sellers = await db.select().from(sellersTable).orderBy(sellersTable.createdAt);
-    res.json(sellers.map(s => ({ ...s, createdAt: s.createdAt.toISOString() })));
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Internal server error" });
-  }
+  const { data, error } = await supabase
+    .from("sellers")
+    .select("*")
+    .order("created_at", { ascending: true });
+  if (error) return res.status(500).json({ error: error.message });
+  const mapped = (data ?? []).map((s: any) => ({
+    id: s.id,
+    name: s.name,
+    contactInfo: s.contact_info,
+    createdAt: s.created_at,
+  }));
+  res.json(mapped);
 });
 
 router.post("/", async (req, res) => {
-  try {
-    const parsed = createSellerSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: parsed.error.issues });
-    const [seller] = await db.insert(sellersTable).values({
-      name: parsed.data.name,
-      contactInfo: parsed.data.contactInfo,
-    }).returning();
-    res.status(201).json({ ...seller, createdAt: seller.createdAt.toISOString() });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Internal server error" });
-  }
+  const parsed = createSellerSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues });
+
+  const { data, error } = await supabase
+    .from("sellers")
+    .insert({ name: parsed.data.name, contact_info: parsed.data.contactInfo })
+    .select()
+    .single();
+
+  if (error) return res.status(500).json({ error: error.message });
+  res.status(201).json({
+    id: data.id,
+    name: data.name,
+    contactInfo: data.contact_info,
+    createdAt: data.created_at,
+  });
 });
 
 router.delete("/:id", async (req, res) => {
-  try {
-    const id = parseInt(req.params.id);
-    await db.delete(sellersTable).where(eq(sellersTable.id, id));
-    res.status(204).send();
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Internal server error" });
-  }
+  const { error } = await supabase.from("sellers").delete().eq("id", req.params.id);
+  if (error) return res.status(500).json({ error: error.message });
+  res.status(204).send();
 });
 
 export default router;

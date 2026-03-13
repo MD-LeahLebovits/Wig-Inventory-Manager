@@ -1,42 +1,29 @@
 import { Router, type IRouter } from "express";
-import { db } from "@workspace/db";
-import { wigsTable, sellersTable, assignmentsTable } from "@workspace/db/schema";
-import { count, eq, sum } from "drizzle-orm";
+import { supabase } from "../lib/supabase";
 
 const router: IRouter = Router();
 
 router.get("/stats", async (_req, res) => {
-  try {
-    const [totalWigsResult] = await db.select({ count: count() }).from(wigsTable);
-    const [availableResult] = await db.select({ count: count() }).from(wigsTable).where(eq(wigsTable.status, "available"));
-    const [assignedResult] = await db.select({ count: count() }).from(wigsTable).where(eq(wigsTable.status, "assigned"));
-    const [soldResult] = await db.select({ count: count() }).from(wigsTable).where(eq(wigsTable.status, "sold"));
-    const [returnedResult] = await db.select({ count: count() }).from(wigsTable).where(eq(wigsTable.status, "returned"));
-    const [totalSellersResult] = await db.select({ count: count() }).from(sellersTable);
+  const { data: wigs, error: wigsError } = await supabase.from("wigs").select("status, cost_price, selling_price");
+  if (wigsError) return res.status(500).json({ error: wigsError.message });
 
-    const soldWigs = await db.select({ sellingPrice: wigsTable.sellingPrice, costPrice: wigsTable.costPrice })
-      .from(wigsTable)
-      .where(eq(wigsTable.status, "sold"));
+  const { data: sellers, error: sellersError } = await supabase.from("sellers").select("id");
+  if (sellersError) return res.status(500).json({ error: sellersError.message });
 
-    const totalRevenue = soldWigs.reduce((acc, w) => acc + parseFloat(w.sellingPrice), 0);
-    const totalCost = soldWigs.reduce((acc, w) => acc + parseFloat(w.costPrice), 0);
-    const totalProfit = totalRevenue - totalCost;
+  const all = wigs ?? [];
+  const soldWigs = all.filter((w: any) => w.status === "sold");
 
-    res.json({
-      totalWigs: totalWigsResult.count,
-      availableWigs: availableResult.count,
-      assignedWigs: assignedResult.count,
-      soldWigs: soldResult.count,
-      returnedWigs: returnedResult.count,
-      totalSellers: totalSellersResult.count,
-      totalRevenue,
-      totalCost,
-      totalProfit,
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Internal server error" });
-  }
+  res.json({
+    totalWigs: all.length,
+    availableWigs: all.filter((w: any) => w.status === "available").length,
+    assignedWigs: all.filter((w: any) => w.status === "assigned").length,
+    soldWigs: soldWigs.length,
+    returnedWigs: all.filter((w: any) => w.status === "returned").length,
+    totalSellers: (sellers ?? []).length,
+    totalRevenue: soldWigs.reduce((acc: number, w: any) => acc + parseFloat(w.selling_price), 0),
+    totalCost: soldWigs.reduce((acc: number, w: any) => acc + parseFloat(w.cost_price), 0),
+    totalProfit: soldWigs.reduce((acc: number, w: any) => acc + parseFloat(w.selling_price) - parseFloat(w.cost_price), 0),
+  });
 });
 
 export default router;
