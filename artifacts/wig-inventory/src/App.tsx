@@ -7,6 +7,7 @@ import Dashboard from "@/pages/Dashboard";
 import Inventory from "@/pages/Inventory";
 import Sellers from "@/pages/Sellers";
 import Assignments from "@/pages/Assignments";
+import Scan from "@/pages/Scan";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/inventory" component={Inventory} />
       <Route path="/sellers" component={Sellers} />
       <Route path="/assignments" component={Assignments} />
+      <Route path="/scan" component={Scan} />
       <Route component={NotFound} />
     </Switch>
   );

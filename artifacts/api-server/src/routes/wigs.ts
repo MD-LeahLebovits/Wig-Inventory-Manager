@@ -18,6 +18,7 @@ function mapWig(w: any, status = "available") {
     style: w.name,
     color: w.color,
     size: w.size,
+    barcode: w.barcode ?? null,
     costPrice: w.cost !== undefined && w.cost !== null ? parseFloat(w.cost) : null,
     sellingPrice: w.price !== null ? parseFloat(w.price) : null,
     status,
@@ -48,6 +49,35 @@ router.get("/", async (_req, res) => {
   ]);
   if (error) return res.status(500).json({ error: error.message });
   res.json((wigs ?? []).map((w: any) => mapWig(w, statusMap[w.id] ?? "available")));
+});
+
+router.get("/barcode/:barcode", async (req, res) => {
+  const barcode = req.params.barcode;
+  const [{ data: wigs, error }, statusMap] = await Promise.all([
+    supabase.from("wigs").select("*").eq("barcode", barcode),
+    getWigStatusMap(),
+  ]);
+  if (error) return res.status(500).json({ error: error.message });
+  if (!wigs || wigs.length === 0) return res.status(404).json({ error: "No wig found with that barcode" });
+  const wig = wigs[0];
+
+  // Also fetch active assignment details if assigned
+  let assignment = null;
+  if (statusMap[wig.id] === "assigned") {
+    const { data: asgn } = await supabase
+      .from("assignments")
+      .select("*")
+      .eq("wig_id", wig.id)
+      .eq("status", "active")
+      .maybeSingle();
+    if (asgn) {
+      const { data: seller } = await supabase.from("sellers").select("*").eq("id", asgn.seller_id).single();
+      const sellerName = seller ? [seller.first_name, seller.last_name].filter(Boolean).join(" ") : null;
+      assignment = { id: asgn.id, sellerId: asgn.seller_id, sellerName, assignedAt: asgn.assigned_at };
+    }
+  }
+
+  res.json({ ...mapWig(wig, statusMap[wig.id] ?? "available"), assignment });
 });
 
 router.get("/:id", async (req, res) => {
