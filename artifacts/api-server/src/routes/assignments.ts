@@ -48,12 +48,30 @@ function mapAssignment(a: any) {
 }
 
 router.get("/", async (_req, res) => {
-  const { data, error } = await supabase
+  const { data: assignments, error } = await supabase
     .from("assignments")
-    .select("*, wigs(*), sellers(*)")
-    .order("assigned_at", { ascending: true });
+    .select("*")
+    .order("assigned_at", { ascending: false });
   if (error) return res.status(500).json({ error: error.message });
-  res.json((data ?? []).map(mapAssignment));
+
+  const wigIds = [...new Set((assignments ?? []).map((a: any) => a.wig_id).filter(Boolean))];
+  const sellerIds = [...new Set((assignments ?? []).map((a: any) => a.seller_id).filter(Boolean))];
+
+  const [{ data: wigsData }, { data: sellersData }] = await Promise.all([
+    wigIds.length ? supabase.from("wigs").select("*").in("id", wigIds) : Promise.resolve({ data: [] }),
+    sellerIds.length ? supabase.from("sellers").select("*").in("id", sellerIds) : Promise.resolve({ data: [] }),
+  ]);
+
+  const wigsMap = Object.fromEntries((wigsData ?? []).map((w: any) => [w.id, w]));
+  const sellersMap = Object.fromEntries((sellersData ?? []).map((s: any) => [s.id, s]));
+
+  const result = (assignments ?? []).map((a: any) => mapAssignment({
+    ...a,
+    wigs: wigsMap[a.wig_id] ?? null,
+    sellers: sellersMap[a.seller_id] ?? null,
+  }));
+
+  res.json(result);
 });
 
 router.post("/", async (req, res) => {
@@ -74,14 +92,20 @@ router.post("/", async (req, res) => {
     .maybeSingle();
   if (existingAssignment) return res.status(400).json({ error: "Wig is already assigned to a seller" });
 
-  const { data, error } = await supabase
+  const { data: newAssignment, error } = await supabase
     .from("assignments")
     .insert({ wig_id: parsed.data.wigId, seller_id: parsed.data.sellerId, status: "active" })
-    .select("*, wigs(*), sellers(*)")
+    .select("*")
     .single();
 
   if (error) return res.status(500).json({ error: error.message });
-  res.status(201).json(mapAssignment(data));
+
+  const [{ data: wigRow }, { data: sellerRow }] = await Promise.all([
+    supabase.from("wigs").select("*").eq("id", parsed.data.wigId).single(),
+    supabase.from("sellers").select("*").eq("id", parsed.data.sellerId).single(),
+  ]);
+
+  res.status(201).json(mapAssignment({ ...newAssignment, wigs: wigRow, sellers: sellerRow }));
 });
 
 router.patch("/:id/status", async (req, res) => {
@@ -93,15 +117,21 @@ router.patch("/:id/status", async (req, res) => {
   if (parsed.data.status === "sold") updateFields.sold_at = now;
   if (parsed.data.status === "returned") updateFields.returned_at = now;
 
-  const { data, error } = await supabase
+  const { data: updated, error } = await supabase
     .from("assignments")
     .update(updateFields)
     .eq("id", req.params.id)
-    .select("*, wigs(*), sellers(*)")
+    .select("*")
     .single();
 
   if (error) return res.status(500).json({ error: error.message });
-  res.json(mapAssignment(data));
+
+  const [{ data: wigRow }, { data: sellerRow }] = await Promise.all([
+    supabase.from("wigs").select("*").eq("id", updated.wig_id).single(),
+    supabase.from("sellers").select("*").eq("id", updated.seller_id).single(),
+  ]);
+
+  res.json(mapAssignment({ ...updated, wigs: wigRow, sellers: sellerRow }));
 });
 
 router.delete("/:id", async (req, res) => {

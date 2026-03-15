@@ -52,7 +52,7 @@ export default function Assignments() {
     }
     
     createAssignment(
-      { data: { wigId: parseInt(formData.wigId), sellerId: parseInt(formData.sellerId) } },
+      { data: { wigId: formData.wigId, sellerId: formData.sellerId } },
       {
         onSuccess: () => {
           refreshQueries();
@@ -67,7 +67,7 @@ export default function Assignments() {
     );
   };
 
-  const handleUpdateStatus = (id: number, status: 'sold' | 'returned') => {
+  const handleUpdateStatus = (id: string, status: 'sold' | 'returned') => {
     updateStatus(
       { id, data: { status } },
       {
@@ -82,7 +82,7 @@ export default function Assignments() {
     );
   };
 
-  const handleDelete = (id: number) => {
+  const handleDelete = (id: string) => {
     if (confirm("Are you sure you want to delete this assignment?")) {
       deleteAssignment(
         { id },
