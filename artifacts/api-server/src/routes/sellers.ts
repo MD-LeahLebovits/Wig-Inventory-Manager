@@ -16,6 +16,9 @@ function mapSeller(s: any) {
     id: s.id,
     name,
     contactInfo,
+    phone1: s.phone_1 ?? null,
+    phone2: s.phone_2 ?? null,
+    email: s.email ?? null,
     createdAt: s.created_at,
   };
 }
