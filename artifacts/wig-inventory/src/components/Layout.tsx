@@ -20,7 +20,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <aside className="w-64 flex-shrink-0 border-r border-slate-200 bg-white flex flex-col z-20 hidden md:flex shadow-sm">
         <div className="h-16 flex items-center px-6 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <img src={`${import.meta.env.BASE_URL}images/logo.png`} alt="WigCo" className="w-8 h-8 rounded-lg" />
+            <img src={`${import.meta.env.BASE_URL}images/logo.png`} alt="natureal Paris" className="h-10 w-auto rounded-lg" />
             <span className="font-display font-bold text-2xl tracking-normal text-primary drop-shadow-sm">It's All About Hair</span>
           </div>
         </div>
