@@ -208,19 +208,19 @@ export default function Scan() {
     );
   };
 
-  const inputClass = "w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all";
+  const inputClass = "w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all";
 
   return (
     <Layout>
       <div className="mb-8">
-        <h1 className="text-2xl font-display font-bold text-slate-900">Scan Wig</h1>
-        <p className="text-slate-500 mt-1">Scan a barcode to add, assign, or return a wig.</p>
+        <h1 className="text-2xl font-display font-bold text-white/90">Scan Wig</h1>
+        <p className="text-white/50 mt-1">Scan a barcode to add, assign, or return a wig.</p>
       </div>
 
       <div className="max-w-lg mx-auto space-y-5">
 
         {/* Camera scanner */}
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-lg overflow-hidden">
+        <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-lg shadow-black/40 overflow-hidden">
           <div className="relative bg-slate-900 aspect-video flex items-center justify-center">
             <video ref={videoRef} className={`w-full h-full object-cover ${cameraActive ? "block" : "hidden"}`} muted playsInline />
             {cameraActive && (
@@ -235,19 +235,19 @@ export default function Scan() {
               </div>
             )}
             {!cameraActive && (
-              <div className="text-slate-500 flex flex-col items-center gap-2">
-                <ScanLine className="w-12 h-12 text-slate-600" />
+              <div className="text-white/50 flex flex-col items-center gap-2">
+                <ScanLine className="w-12 h-12 text-white/30" />
                 <span className="text-sm">{cameraError ?? "Camera preview"}</span>
               </div>
             )}
           </div>
           <div className="p-4 flex gap-3">
             {!cameraActive ? (
-              <button onClick={startCamera} disabled={phase.kind === "loading"} className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-primary text-white rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50">
+              <button onClick={startCamera} disabled={phase.kind === "loading"} className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50">
                 <Camera className="w-5 h-5" /> Start Camera
               </button>
             ) : (
-              <button onClick={stopCamera} className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-slate-100 text-slate-700 rounded-xl font-medium hover:bg-slate-200 transition-colors">
+              <button onClick={stopCamera} className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-white/5 text-white/70 rounded-xl font-medium hover:bg-white/10 transition-colors">
                 <CameraOff className="w-5 h-5" /> Stop Camera
               </button>
             )}
@@ -255,18 +255,18 @@ export default function Scan() {
         </div>
 
         {/* Manual / USB input */}
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-4">
-          <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">Or enter barcode manually</p>
+        <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-sm shadow-black/40 p-4">
+          <p className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-3">Or enter barcode manually</p>
           <form onSubmit={handleManualSubmit} className="flex gap-2">
             <input
               type="text"
               value={manualBarcode}
               onChange={e => setManualBarcode(e.target.value)}
               placeholder="Scan with USB scanner or type barcode…"
-              className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+              className="flex-1 px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
               autoFocus
             />
-            <button type="submit" disabled={!manualBarcode.trim() || phase.kind === "loading"} className="px-4 py-2.5 bg-primary text-white rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50">
+            <button type="submit" disabled={!manualBarcode.trim() || phase.kind === "loading"} className="px-4 py-2.5 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50">
               Look up
             </button>
           </form>
@@ -274,33 +274,33 @@ export default function Scan() {
 
         {/* Loading */}
         {phase.kind === "loading" && (
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 flex flex-col items-center gap-3 text-slate-500">
+          <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-sm shadow-black/40 p-8 flex flex-col items-center gap-3 text-white/50">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
-            <p>Looking up <span className="font-mono font-semibold">{phase.barcode}</span>…</p>
+            <p>Looking up <span className="font-mono font-semibold text-white/80">{phase.barcode}</span>…</p>
           </div>
         )}
 
         {/* Not found — with Add to Inventory option */}
         {phase.kind === "not_found" && (
-          <div className="bg-white border border-amber-200 rounded-2xl shadow-sm overflow-hidden">
+          <div className="bg-[hsl(260,18%,12%)] border border-amber-900/50 rounded-2xl shadow-sm shadow-black/40 overflow-hidden">
             <div className="p-6">
               <div className="flex items-start gap-3 mb-5">
                 <Package className="w-8 h-8 text-amber-500 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-slate-800">Wig not found</p>
-                  <p className="text-sm text-slate-500 mt-0.5">
-                    Barcode <span className="font-mono bg-slate-100 px-1.5 py-0.5 rounded">{phase.barcode}</span> is not in your inventory yet.
+                  <p className="font-semibold text-white/90">Wig not found</p>
+                  <p className="text-sm text-white/50 mt-0.5">
+                    Barcode <span className="font-mono bg-white/5 px-1.5 py-0.5 rounded text-white/80">{phase.barcode}</span> is not in your inventory yet.
                   </p>
                 </div>
               </div>
               <div className="flex gap-3">
                 <button
                   onClick={() => setPhase({ kind: "register", barcode: phase.barcode })}
-                  className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-primary text-white rounded-xl font-medium hover:bg-primary/90 transition-colors"
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-colors"
                 >
                   <PackagePlus className="w-4 h-4" /> Add to Inventory
                 </button>
-                <button onClick={reset} className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors">
+                <button onClick={reset} className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-white/10 text-white/60 font-medium hover:bg-white/5 transition-colors">
                   <RefreshCw className="w-4 h-4" />
                 </button>
               </div>
@@ -310,20 +310,20 @@ export default function Scan() {
 
         {/* Register new wig form */}
         {phase.kind === "register" && (
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-sm shadow-black/40 overflow-hidden">
+            <div className="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <div>
-                <p className="font-semibold text-slate-800">Add New Wig</p>
-                <p className="text-xs text-slate-500 mt-0.5 font-mono">Barcode: {phase.barcode}</p>
+                <p className="font-semibold text-white/90">Add New Wig</p>
+                <p className="text-xs text-white/50 mt-0.5 font-mono">Barcode: {phase.barcode}</p>
               </div>
-              <button onClick={reset} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 transition-colors">
+              <button onClick={reset} className="p-1.5 rounded-lg text-white/40 hover:bg-white/10 transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleRegisterSubmit} className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2 space-y-1.5">
-                  <label className="text-sm font-medium text-slate-700">Style / Name <span className="text-red-400">*</span></label>
+                  <label className="text-sm font-medium text-white/70">Style / Name <span className="text-red-400">*</span></label>
                   <input
                     required
                     value={registerForm.style}
@@ -333,7 +333,7 @@ export default function Scan() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-slate-700">Color <span className="text-red-400">*</span></label>
+                  <label className="text-sm font-medium text-white/70">Color <span className="text-red-400">*</span></label>
                   <input
                     required
                     value={registerForm.color}
@@ -343,7 +343,7 @@ export default function Scan() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-slate-700">Size <span className="text-red-400">*</span></label>
+                  <label className="text-sm font-medium text-white/70">Size <span className="text-red-400">*</span></label>
                   <input
                     required
                     value={registerForm.size}
@@ -353,7 +353,7 @@ export default function Scan() {
                   />
                 </div>
                 <div className="col-span-2 space-y-1.5">
-                  <label className="text-sm font-medium text-slate-700">Selling Price ($) <span className="text-red-400">*</span></label>
+                  <label className="text-sm font-medium text-white/70">Selling Price ($) <span className="text-red-400">*</span></label>
                   <input
                     required
                     type="number"
@@ -370,14 +370,14 @@ export default function Scan() {
                 <button
                   type="button"
                   onClick={() => setPhase({ kind: "not_found", barcode: phase.barcode })}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-medium hover:bg-slate-50 transition-colors text-sm"
+                  className="px-4 py-2.5 rounded-xl border border-white/10 text-white/60 font-medium hover:bg-white/5 transition-colors text-sm"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex-1 py-2.5 bg-primary text-white rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="flex-1 py-2.5 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <PackagePlus className="w-4 h-4" />}
                   Add to Inventory
@@ -389,32 +389,32 @@ export default function Scan() {
 
         {/* Wig found — show details + actions */}
         {phase.kind === "result" && (
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-sm shadow-black/40 overflow-hidden">
+            <div className="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <div>
-                <div className="font-semibold text-slate-900 text-lg">{phase.wig.style}</div>
-                <div className="text-sm text-slate-500">{phase.wig.color} · Size {phase.wig.size}</div>
+                <div className="font-semibold text-white/90 text-lg">{phase.wig.style}</div>
+                <div className="text-sm text-white/50">{phase.wig.color} · Size {phase.wig.size}</div>
               </div>
               <div className="flex items-center gap-3">
                 <StatusBadge status={phase.wig.status} />
-                <button onClick={reset} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 transition-colors">
+                <button onClick={reset} className="p-1.5 rounded-lg text-white/40 hover:bg-white/10 transition-colors">
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
             {phase.wig.barcode && (
-              <div className="px-6 py-2 bg-slate-50 border-b border-slate-100 text-xs text-slate-500 font-mono">
+              <div className="px-6 py-2 bg-white/5 border-b border-white/5 text-xs text-white/50 font-mono">
                 Barcode: {phase.wig.barcode}
               </div>
             )}
             <div className="p-6 space-y-4">
               {phase.wig.status === "available" && (
                 <div>
-                  <p className="text-sm font-medium text-slate-700 mb-2">Assign to seller</p>
+                  <p className="text-sm font-medium text-white/70 mb-2">Assign to seller</p>
                   <select
                     value={selectedSellerId}
                     onChange={e => setSelectedSellerId(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm mb-3"
+                    className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm mb-3"
                   >
                     <option value="">Select a seller…</option>
                     {sellers?.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -422,7 +422,7 @@ export default function Scan() {
                   <button
                     onClick={() => handleAssign(phase.wig)}
                     disabled={!selectedSellerId || isAssigning}
-                    className="w-full py-2.5 bg-primary text-white rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full py-2.5 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     {isAssigning ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
                     Assign Wig
@@ -431,24 +431,24 @@ export default function Scan() {
               )}
               {phase.wig.status === "assigned" && phase.wig.assignment && (
                 <div>
-                  <p className="text-sm text-slate-500 mb-1">Currently with</p>
-                  <p className="font-semibold text-slate-800 mb-1">{phase.wig.assignment.sellerName ?? "Unknown Seller"}</p>
-                  <p className="text-xs text-slate-400 mb-4">Since {formatDate(phase.wig.assignment.assignedAt)}</p>
+                  <p className="text-sm text-white/50 mb-1">Currently with</p>
+                  <p className="font-semibold text-white/90 mb-1">{phase.wig.assignment.sellerName ?? "Unknown Seller"}</p>
+                  <p className="text-xs text-white/40 mb-4">Since {formatDate(phase.wig.assignment.assignedAt)}</p>
                   <div className="flex gap-3">
                     <button onClick={() => handleReturn(phase.wig.assignment!.id, phase.wig.style)} disabled={isUpdating}
-                      className="flex-1 py-2.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-xl font-medium hover:bg-amber-100 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 text-sm">
+                      className="flex-1 py-2.5 bg-amber-900/40 text-amber-300 border border-amber-800/50 rounded-xl font-medium hover:bg-amber-900/60 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 text-sm">
                       {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : <RotateCcw className="w-4 h-4" />} Mark Returned
                     </button>
                     <button onClick={() => handleSold(phase.wig.assignment!.id, phase.wig.style)} disabled={isUpdating}
-                      className="flex-1 py-2.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl font-medium hover:bg-emerald-100 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 text-sm">
+                      className="flex-1 py-2.5 bg-emerald-900/40 text-emerald-300 border border-emerald-800/50 rounded-xl font-medium hover:bg-emerald-900/60 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 text-sm">
                       {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />} Mark Sold
                     </button>
                   </div>
                 </div>
               )}
               {(phase.wig.status === "sold" || phase.wig.status === "returned") && (
-                <div className="text-center text-slate-500 py-2">
-                  <p className="text-sm">This wig has already been <strong>{phase.wig.status}</strong>.</p>
+                <div className="text-center text-white/50 py-2">
+                  <p className="text-sm">This wig has already been <strong className="text-white/80">{phase.wig.status}</strong>.</p>
                   <button onClick={reset} className="mt-3 text-primary text-sm font-medium hover:underline flex items-center gap-1 mx-auto">
                     <RefreshCw className="w-3.5 h-3.5" /> Scan another
                   </button>
@@ -460,20 +460,20 @@ export default function Scan() {
 
         {/* Success */}
         {phase.kind === "success" && (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-2xl shadow-sm p-6 flex flex-col items-center gap-4 text-center">
-            <CheckCircle className="w-12 h-12 text-emerald-500" />
+          <div className="bg-emerald-900/20 border border-emerald-800/50 rounded-2xl shadow-sm shadow-black/40 p-6 flex flex-col items-center gap-4 text-center">
+            <CheckCircle className="w-12 h-12 text-emerald-400" />
             <div>
-              <p className="font-semibold text-emerald-800 text-lg">Done!</p>
-              <p className="text-sm text-emerald-700 mt-1">{phase.message}</p>
+              <p className="font-semibold text-emerald-300 text-lg">Done!</p>
+              <p className="text-sm text-emerald-400/80 mt-1">{phase.message}</p>
             </div>
             {/* If a wig was just added, offer to assign it immediately */}
             {phase.wig && phase.wig.status === "available" && (
-              <div className="w-full border-t border-emerald-200 pt-4 space-y-3">
-                <p className="text-sm font-medium text-emerald-800">Assign it to a seller now?</p>
+              <div className="w-full border-t border-emerald-800/50 pt-4 space-y-3">
+                <p className="text-sm font-medium text-emerald-300">Assign it to a seller now?</p>
                 <select
                   value={selectedSellerId}
                   onChange={e => setSelectedSellerId(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-emerald-200 bg-white focus:ring-2 focus:ring-primary/20 outline-none text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border border-emerald-800/50 bg-[hsl(260,18%,16%)] text-white/80 focus:ring-2 focus:ring-primary/20 outline-none text-sm"
                 >
                   <option value="">Select a seller…</option>
                   {sellers?.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -481,14 +481,14 @@ export default function Scan() {
                 <button
                   onClick={() => handleAssign(phase.wig!)}
                   disabled={!selectedSellerId || isAssigning}
-                  className="w-full py-2.5 bg-primary text-white rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full py-2.5 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isAssigning ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
                   Assign Now
                 </button>
               </div>
             )}
-            <button onClick={reset} className="flex items-center gap-2 px-5 py-2.5 bg-white border border-emerald-200 text-emerald-700 rounded-xl font-medium hover:bg-emerald-50 transition-colors">
+            <button onClick={reset} className="flex items-center gap-2 px-5 py-2.5 bg-white/5 border border-emerald-800/50 text-emerald-300 rounded-xl font-medium hover:bg-white/10 transition-colors">
               <ScanLine className="w-4 h-4" /> Scan Another
             </button>
           </div>
