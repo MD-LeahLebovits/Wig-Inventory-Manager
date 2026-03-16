@@ -7,6 +7,7 @@ import dashboardRouter from "./dashboard";
 import stockRouter from "./stock";
 import trackingRouter from "./tracking";
 import uberRouter from "./uber";
+import chatRouter from "./chat";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use("/dashboard", dashboardRouter);
 router.use("/stock", stockRouter);
 router.use("/tracking", trackingRouter);
 router.use("/uber", uberRouter);
+router.use("/chat", chatRouter);
 
 export default router;

@@ -4,6 +4,7 @@ import { LayoutDashboard, Package, Users, Tag, ScanLine, ShoppingCart, RotateCcw
 import { useOrder } from "@/context/OrderContext";
 import { useGetAssignments } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
+import { ChatBot } from "@/components/ChatBot";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -117,6 +118,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </main>
+      <ChatBot />
     </div>
   );
 }
