@@ -10,7 +10,7 @@ const createAssignmentSchema = z.object({
 });
 
 const updateStatusSchema = z.object({
-  status: z.enum(["pending", "assigned", "sold", "returned"]),
+  status: z.enum(["pending", "dispatched", "assigned", "sold", "returned"]),
 });
 
 function mapWig(w: any, status = "assigned") {
@@ -99,7 +99,7 @@ router.post("/", async (req, res) => {
     .from("assignments")
     .select("id")
     .eq("wig_id", parsed.data.wigId)
-    .in("status", ["active", "pending"])
+    .in("status", ["active", "pending", "dispatched"])
     .maybeSingle();
   if (existingAssignment) return res.status(400).json({ error: "Wig is already assigned to a seller" });
 
@@ -153,7 +153,7 @@ router.get("/:id/deliver", async (req, res) => {
     .from("assignments")
     .update({ status: "active" })
     .eq("id", id)
-    .eq("status", "pending")
+    .eq("status", "dispatched")
     .select("*")
     .single();
 

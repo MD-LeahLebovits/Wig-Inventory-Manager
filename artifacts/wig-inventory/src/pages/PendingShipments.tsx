@@ -90,7 +90,7 @@ export default function PendingShipments() {
   async function handleMarkDispatched(ids: string[]) {
     const results = await Promise.allSettled(
       ids.map((id) =>
-        updateStatus.mutateAsync({ id, data: { status: "assigned" } })
+        updateStatus.mutateAsync({ id, data: { status: "dispatched" } })
       )
     );
     const succeeded = results.filter((r) => r.status === "fulfilled").length;

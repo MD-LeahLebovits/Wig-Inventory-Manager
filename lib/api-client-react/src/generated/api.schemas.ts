@@ -62,6 +62,7 @@ export type AssignmentStatus =
 
 export const AssignmentStatus = {
   pending: "pending",
+  dispatched: "dispatched",
   assigned: "assigned",
   sold: "sold",
   returned: "returned",
@@ -88,6 +89,7 @@ export type UpdateAssignmentStatusInputStatus =
 
 export const UpdateAssignmentStatusInputStatus = {
   pending: "pending",
+  dispatched: "dispatched",
   assigned: "assigned",
   sold: "sold",
   returned: "returned",
