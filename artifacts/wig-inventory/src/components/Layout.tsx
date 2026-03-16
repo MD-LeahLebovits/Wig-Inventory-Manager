@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Package, Users, Tag, ScanLine, ShoppingCart, RotateCcw, LogOut, Bell, Clock, Send } from "lucide-react";
+import { LayoutDashboard, Package, Users, Tag, ScanLine, RotateCcw, LogOut, Bell, Clock, Send, ShoppingCart, Sparkles } from "lucide-react";
 import { useOrder } from "@/context/OrderContext";
 import { useGetAssignments } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,7 @@ const NAV_ITEMS = [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const [chatOpen, setChatOpen] = useState(false);
   const { items } = useOrder();
   const orderCount = items.reduce((s, i) => s + (parseInt(i.quantity) || 0), 0);
   const { data: allAssignments } = useGetAssignments();
@@ -87,7 +88,31 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
 
-        <div className="p-4 border-t border-white/5">
+        {/* Bottom section: Lumi + Sign Out */}
+        <div className="p-4 border-t border-white/5 space-y-1">
+          {/* Ask Lumi button */}
+          <button
+            onClick={() => setChatOpen((v) => !v)}
+            className={cn(
+              "flex items-center gap-3 px-3 py-2.5 w-full rounded-xl text-sm font-medium transition-all duration-200 group",
+              chatOpen
+                ? "bg-primary/15 text-primary border border-primary/25"
+                : "text-white/60 hover:bg-white/5 hover:text-white"
+            )}
+          >
+            <div className={cn(
+              "w-5 h-5 flex-shrink-0 flex items-center justify-center rounded-md transition-colors",
+              chatOpen ? "text-primary" : "text-white/40 group-hover:text-primary"
+            )}>
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <span className="flex-1 text-left">Ask Lumi</span>
+            {chatOpen && (
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
+            )}
+          </button>
+
+          {/* Sign Out */}
           <button className="flex items-center gap-3 px-3 py-2.5 w-full rounded-xl text-sm font-medium text-white/50 hover:bg-white/5 hover:text-red-400 transition-colors group">
             <LogOut className="w-5 h-5 text-white/40 group-hover:text-red-400" />
             Sign out
@@ -118,7 +143,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </main>
-      <ChatBot />
+
+      {/* Lumi chat panel */}
+      <ChatBot open={chatOpen} onClose={() => setChatOpen(false)} />
     </div>
   );
 }
