@@ -17,12 +17,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-screen w-full bg-background overflow-hidden">
       {/* Sidebar */}
-      <aside className="w-64 flex-shrink-0 border-r border-white/10 bg-[hsl(260,25%,6%)] flex flex-col z-20 hidden md:flex shadow-sm">
-        <div className="h-16 flex items-center px-6 border-b border-white/5">
-          <div className="flex items-center gap-3">
-            <img src={`${import.meta.env.BASE_URL}images/logo.png`} alt="natureal Paris" className="h-10 w-auto rounded-lg" />
-            <span className="font-display font-bold text-2xl tracking-normal text-primary drop-shadow-sm">It's All About Hair</span>
-          </div>
+      <aside className="w-64 flex-shrink-0 border-r border-white/10 bg-black flex flex-col z-20 hidden md:flex shadow-sm">
+        <div className="h-24 flex items-center justify-center px-6 border-b border-white/5">
+          <img src={`${import.meta.env.BASE_URL}images/logo.png`} alt="natureal Paris" className="h-20 w-auto" />
         </div>
         
         <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
