@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Plus, Trash2, Loader2, Users, Phone, MessageSquare, Mail, X } from "lucide-react";
+import React, { useState, useMemo } from "react";
+import { Plus, Trash2, Loader2, Users, Phone, MessageSquare, Mail, X, Search } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetSellers,
@@ -41,7 +41,7 @@ function ContactPanel({ seller, onClose }: { seller: Seller; onClose: () => void
 
   const actions: { label: string; sublabel?: string; icon: React.ReactNode; href: string; color: string }[] = [];
 
-  phones.forEach((phone, i) => {
+  phones.forEach((phone) => {
     const digits = stripPhone(phone);
     actions.push({
       label: "Call",
@@ -137,7 +137,22 @@ export default function Sellers() {
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedSeller, setSelectedSeller] = useState<Seller | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
   const [formData, setFormData] = useState({ name: "", contactInfo: "" });
+
+  const filteredSellers = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return sellers ?? [];
+    return (sellers ?? []).filter((s: any) =>
+      s.name?.toLowerCase().includes(q) ||
+      s.phone1?.toLowerCase().includes(q) ||
+      s.phone2?.toLowerCase().includes(q) ||
+      s.email?.toLowerCase().includes(q) ||
+      s.contactInfo?.toLowerCase().includes(q)
+    );
+  }, [sellers, searchQuery]);
+
+  const hasAnyFilter = searchQuery.trim().length > 0;
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -176,7 +191,7 @@ export default function Sellers() {
 
   return (
     <Layout>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-display font-bold text-white/90">Sellers Directory</h1>
           <p className="text-white/50 mt-1">Click any seller to call, text, email, or WhatsApp them.</p>
@@ -189,6 +204,37 @@ export default function Sellers() {
           Add Seller
         </button>
       </div>
+
+      {/* Search bar */}
+      <div className="flex gap-3 mb-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Search by name, phone, or email…"
+            className="w-full pl-11 pr-4 py-3 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 shadow-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+          />
+        </div>
+        {hasAnyFilter && (
+          <button
+            onClick={() => setSearchQuery("")}
+            className="flex items-center gap-1.5 px-4 py-3 rounded-xl border border-white/10 bg-[hsl(260,18%,12%)] text-sm font-medium text-white/50 hover:text-red-400 hover:border-red-900/50 transition-all shadow-sm"
+          >
+            <X className="w-4 h-4" />
+            Clear
+          </button>
+        )}
+      </div>
+
+      {/* Results count */}
+      {!isLoading && (
+        <p className="text-xs text-white/40 mb-3">
+          Showing <span className="font-semibold text-white/60">{filteredSellers.length}</span> of{" "}
+          <span className="font-semibold text-white/60">{sellers?.length ?? 0}</span> sellers
+        </p>
+      )}
 
       <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-xl shadow-black/40 overflow-hidden">
         <div className="overflow-x-auto">
@@ -208,16 +254,26 @@ export default function Sellers() {
                     <Loader2 className="w-8 h-8 animate-spin text-white/40 mx-auto" />
                   </td>
                 </tr>
-              ) : sellers?.length === 0 ? (
+              ) : filteredSellers.length === 0 ? (
                 <tr>
                   <td colSpan={4} className="px-6 py-16 text-center text-white/50">
                     <Users className="w-12 h-12 text-white/30 mx-auto mb-3" />
-                    <p className="text-lg font-medium text-white/70">No sellers found</p>
-                    <p>Add your first seller partner.</p>
+                    {hasAnyFilter ? (
+                      <>
+                        <p className="text-lg font-medium text-white/70">No results found</p>
+                        <p className="mb-3">Try a different name, phone number, or email.</p>
+                        <button onClick={() => setSearchQuery("")} className="text-primary text-sm font-medium hover:underline">Clear search</button>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-lg font-medium text-white/70">No sellers found</p>
+                        <p>Add your first seller partner.</p>
+                      </>
+                    )}
                   </td>
                 </tr>
               ) : (
-                sellers?.map((seller: any) => (
+                filteredSellers.map((seller: any) => (
                   <tr
                     key={seller.id}
                     className="table-row-hover cursor-pointer"
@@ -247,6 +303,9 @@ export default function Sellers() {
                           <span className="inline-flex items-center gap-1 text-xs bg-purple-900/40 text-purple-300 border border-purple-800/50 px-2 py-1 rounded-lg">
                             <Mail className="w-3 h-3" /> {seller.email}
                           </span>
+                        )}
+                        {!seller.phone1 && !seller.phone2 && !seller.email && (
+                          <span className="text-xs text-white/30 italic">No contact info</span>
                         )}
                       </div>
                     </td>

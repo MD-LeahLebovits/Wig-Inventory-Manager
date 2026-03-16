@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Plus, Trash2, Loader2, PackageX } from "lucide-react";
+import React, { useState, useMemo } from "react";
+import { Plus, Trash2, Loader2, PackageX, Search, SlidersHorizontal, X } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { 
   useGetWigs, 
@@ -14,6 +14,8 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/hooks/use-toast";
 
+const EMPTY_FILTERS = { status: "", color: "", size: "" };
+
 export default function Inventory() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -22,6 +24,9 @@ export default function Inventory() {
   const { mutate: deleteWig } = useDeleteWig();
   
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [formData, setFormData] = useState({
     style: "",
     color: "",
@@ -29,6 +34,43 @@ export default function Inventory() {
     costPrice: "",
     sellingPrice: "",
   });
+
+  const setFilter = (key: keyof typeof EMPTY_FILTERS, value: string) =>
+    setFilters(f => ({ ...f, [key]: value }));
+
+  const activeFilterCount = Object.values(filters).filter(Boolean).length;
+  const hasAnyFilter = searchQuery.trim() || activeFilterCount > 0;
+
+  const filterOptions = useMemo(() => {
+    const all = wigs ?? [];
+    const unique = (arr: (string | undefined | null)[]) =>
+      [...new Set(arr.filter(Boolean))].sort() as string[];
+    return {
+      statuses: unique(all.map(w => w.status)),
+      colors: unique(all.map(w => w.color)),
+      sizes: unique(all.map(w => w.size)),
+    };
+  }, [wigs]);
+
+  const filteredWigs = useMemo(() => {
+    return (wigs ?? []).filter(w => {
+      const q = searchQuery.toLowerCase().trim();
+      if (q && !(
+        w.style?.toLowerCase().includes(q) ||
+        w.color?.toLowerCase().includes(q) ||
+        w.size?.toLowerCase().includes(q)
+      )) return false;
+      if (filters.status && w.status !== filters.status) return false;
+      if (filters.color && w.color !== filters.color) return false;
+      if (filters.size && w.size !== filters.size) return false;
+      return true;
+    });
+  }, [wigs, searchQuery, filters]);
+
+  const clearAll = () => {
+    setSearchQuery("");
+    setFilters(EMPTY_FILTERS);
+  };
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,9 +114,11 @@ export default function Inventory() {
     }
   };
 
+  const selectClass = "w-full px-3 py-2 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all appearance-none cursor-pointer";
+
   return (
     <Layout>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-display font-bold text-white/90">Inventory</h1>
           <p className="text-white/50 mt-1">Manage all your wig stock, pricing, and details.</p>
@@ -88,12 +132,108 @@ export default function Inventory() {
         </button>
       </div>
 
+      {/* Search + Filter bar */}
+      <div className="flex gap-3 mb-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Search by style, color, or size…"
+            className="w-full pl-11 pr-4 py-3 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 shadow-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+          />
+        </div>
+        <button
+          onClick={() => setShowFilters(f => !f)}
+          className={`flex items-center gap-2 px-4 py-3 rounded-xl border text-sm font-medium transition-all shadow-sm ${
+            showFilters || activeFilterCount > 0
+              ? "bg-primary text-primary-foreground border-primary shadow-primary/20"
+              : "bg-[hsl(260,18%,12%)] border-white/10 text-white/60 hover:border-primary hover:text-primary"
+          }`}
+        >
+          <SlidersHorizontal className="w-4 h-4" />
+          Filters
+          {activeFilterCount > 0 && (
+            <span className="ml-1 bg-[hsl(260,18%,12%)] text-primary text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+              {activeFilterCount}
+            </span>
+          )}
+        </button>
+        {hasAnyFilter && (
+          <button
+            onClick={clearAll}
+            className="flex items-center gap-1.5 px-4 py-3 rounded-xl border border-white/10 bg-[hsl(260,18%,12%)] text-sm font-medium text-white/50 hover:text-red-400 hover:border-red-900/50 transition-all shadow-sm"
+          >
+            <X className="w-4 h-4" />
+            Clear
+          </button>
+        )}
+      </div>
+
+      {/* Filter dropdowns */}
+      {showFilters && (
+        <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-sm p-4 mb-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label className="text-xs font-semibold text-white/40 uppercase tracking-wider block mb-1.5">Status</label>
+            <select value={filters.status} onChange={e => setFilter("status", e.target.value)} className={selectClass}>
+              <option value="">All</option>
+              {filterOptions.statuses.map(s => (
+                <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-white/40 uppercase tracking-wider block mb-1.5">Color</label>
+            <select value={filters.color} onChange={e => setFilter("color", e.target.value)} className={selectClass}>
+              <option value="">All</option>
+              {filterOptions.colors.map(c => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-white/40 uppercase tracking-wider block mb-1.5">Size</label>
+            <select value={filters.size} onChange={e => setFilter("size", e.target.value)} className={selectClass}>
+              <option value="">All</option>
+              {filterOptions.sizes.map(s => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+
+      {/* Active filter chips */}
+      {activeFilterCount > 0 && (
+        <div className="flex flex-wrap gap-2 mb-4">
+          {Object.entries(filters).map(([key, val]) =>
+            val ? (
+              <span key={key} className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/20 text-primary rounded-full text-xs font-semibold">
+                {key.charAt(0).toUpperCase() + key.slice(1)}: {val}
+                <button onClick={() => setFilter(key as keyof typeof EMPTY_FILTERS, "")} className="hover:text-primary/60">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ) : null
+          )}
+        </div>
+      )}
+
+      {/* Results count */}
+      {!isLoading && (
+        <p className="text-xs text-white/40 mb-3">
+          Showing <span className="font-semibold text-white/60">{filteredWigs.length}</span> of{" "}
+          <span className="font-semibold text-white/60">{wigs?.length ?? 0}</span> items
+        </p>
+      )}
+
       <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-xl shadow-black/40 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-white/5 border-b border-white/10 text-white/50 font-semibold uppercase tracking-wider text-xs">
               <tr>
-                <th className="px-6 py-4">Style & Details</th>
+                <th className="px-6 py-4">Style &amp; Details</th>
                 <th className="px-6 py-4">Status</th>
                 <th className="px-6 py-4">Cost Price</th>
                 <th className="px-6 py-4">Selling Price</th>
@@ -108,16 +248,26 @@ export default function Inventory() {
                     <Loader2 className="w-8 h-8 animate-spin text-white/40 mx-auto" />
                   </td>
                 </tr>
-              ) : wigs?.length === 0 ? (
+              ) : filteredWigs.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-16 text-center text-white/50">
                     <PackageX className="w-12 h-12 text-white/30 mx-auto mb-3" />
-                    <p className="text-lg font-medium text-white/70">No wigs found</p>
-                    <p>Add your first wig to get started.</p>
+                    {hasAnyFilter ? (
+                      <>
+                        <p className="text-lg font-medium text-white/70">No results found</p>
+                        <p className="mb-3">Try adjusting your search or filters.</p>
+                        <button onClick={clearAll} className="text-primary text-sm font-medium hover:underline">Clear all filters</button>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-lg font-medium text-white/70">No wigs found</p>
+                        <p>Add your first wig to get started.</p>
+                      </>
+                    )}
                   </td>
                 </tr>
               ) : (
-                wigs?.map((wig) => (
+                filteredWigs.map((wig) => (
                   <tr key={wig.id} className="table-row-hover">
                     <td className="px-6 py-4">
                       <div className="font-semibold text-white/90">{wig.style}</div>
