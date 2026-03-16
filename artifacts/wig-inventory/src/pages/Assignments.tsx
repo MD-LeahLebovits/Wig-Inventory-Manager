@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Tag, Plus, CheckCircle, RotateCcw, Trash2, Loader2 } from "lucide-react";
+import { Tag, Plus, CheckCircle, RotateCcw, Trash2, Loader2, Search } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { 
   useGetAssignments, 
@@ -31,12 +31,24 @@ export default function Assignments() {
   const { mutate: deleteAssignment } = useDeleteAssignment();
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [formData, setFormData] = useState({
     wigId: "",
     sellerId: "",
   });
 
   const availableWigs = wigs?.filter(w => w.status === 'available') || [];
+
+  const filteredAssignments = assignments?.filter((a) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      a.wig?.style?.toLowerCase().includes(q) ||
+      a.wig?.size?.toLowerCase().includes(q) ||
+      a.wig?.color?.toLowerCase().includes(q) ||
+      a.seller?.name?.toLowerCase().includes(q)
+    );
+  }) ?? [];
 
   const refreshQueries = () => {
     queryClient.invalidateQueries({ queryKey: getGetAssignmentsQueryKey() });
@@ -112,6 +124,25 @@ export default function Assignments() {
         </button>
       </div>
 
+      <div className="relative mb-5">
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={e => setSearchQuery(e.target.value)}
+          placeholder="Search by wig name, size, color, or seller…"
+          className="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 bg-white shadow-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+        />
+        {searchQuery && (
+          <button
+            onClick={() => setSearchQuery("")}
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600 font-medium"
+          >
+            Clear
+          </button>
+        )}
+      </div>
+
       <div className="bg-white border border-slate-200 rounded-2xl shadow-xl shadow-slate-200/30 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
@@ -131,16 +162,25 @@ export default function Assignments() {
                     <Loader2 className="w-8 h-8 animate-spin text-slate-400 mx-auto" />
                   </td>
                 </tr>
-              ) : assignments?.length === 0 ? (
+              ) : filteredAssignments.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-16 text-center text-slate-500">
                     <Tag className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                    <p className="text-lg font-medium text-slate-700">No assignments yet</p>
-                    <p>Assign inventory to a seller to track it here.</p>
+                    {searchQuery ? (
+                      <>
+                        <p className="text-lg font-medium text-slate-700">No results found</p>
+                        <p>Try a different name, size, color, or seller.</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-lg font-medium text-slate-700">No assignments yet</p>
+                        <p>Assign inventory to a seller to track it here.</p>
+                      </>
+                    )}
                   </td>
                 </tr>
               ) : (
-                assignments?.map((assignment) => (
+                filteredAssignments.map((assignment) => (
                   <tr key={assignment.id} className="table-row-hover">
                     <td className="px-6 py-4">
                       <div className="font-semibold text-slate-900">{assignment.wig?.style || `Wig #${assignment.wigId}`}</div>
