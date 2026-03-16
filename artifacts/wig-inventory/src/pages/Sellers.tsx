@@ -48,21 +48,21 @@ function ContactPanel({ seller, onClose }: { seller: Seller; onClose: () => void
       sublabel: phone,
       icon: <Phone className="w-5 h-5" />,
       href: `tel:${digits}`,
-      color: "bg-green-50 text-green-700 hover:bg-green-100 border border-green-200",
+      color: "bg-green-900/40 text-green-300 hover:bg-green-900/60 border border-green-800/50",
     });
     actions.push({
       label: "Text",
       sublabel: phone,
       icon: <MessageSquare className="w-5 h-5" />,
       href: `sms:${digits}`,
-      color: "bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200",
+      color: "bg-blue-900/40 text-blue-300 hover:bg-blue-900/60 border border-blue-800/50",
     });
     actions.push({
       label: "WhatsApp",
       sublabel: phone,
       icon: <WhatsAppIcon />,
       href: `https://wa.me/${digits}`,
-      color: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200",
+      color: "bg-emerald-900/40 text-emerald-300 hover:bg-emerald-900/60 border border-emerald-800/50",
     });
   });
 
@@ -72,36 +72,36 @@ function ContactPanel({ seller, onClose }: { seller: Seller; onClose: () => void
       sublabel: email,
       icon: <Mail className="w-5 h-5" />,
       href: `mailto:${email}`,
-      color: "bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200",
+      color: "bg-purple-900/40 text-purple-300 hover:bg-purple-900/60 border border-purple-800/50",
     });
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-      <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
       <div
-        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 z-10"
+        className="relative bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-2xl shadow-black/40 w-full max-w-sm p-6 z-10"
         onClick={e => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+          className="absolute top-4 right-4 p-1.5 rounded-lg text-white/40 hover:text-white/80 hover:bg-white/10 transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
 
         <div className="flex items-center gap-3 mb-5">
-          <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg font-display">
+          <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-lg font-display">
             {seller.name.charAt(0).toUpperCase()}
           </div>
           <div>
-            <div className="font-semibold text-slate-900 text-base">{seller.name}</div>
-            <div className="text-xs text-slate-500">Contact options</div>
+            <div className="font-semibold text-white/90 text-base">{seller.name}</div>
+            <div className="text-xs text-white/50">Contact options</div>
           </div>
         </div>
 
         {actions.length === 0 ? (
-          <p className="text-sm text-slate-500 text-center py-4">No contact info available for this seller.</p>
+          <p className="text-sm text-white/50 text-center py-4">No contact info available for this seller.</p>
         ) : (
           <div className="grid grid-cols-1 gap-2">
             {actions.map((action, i) => (
@@ -178,22 +178,22 @@ export default function Sellers() {
     <Layout>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl font-display font-bold text-slate-900">Sellers Directory</h1>
-          <p className="text-slate-500 mt-1">Click any seller to call, text, email, or WhatsApp them.</p>
+          <h1 className="text-2xl font-display font-bold text-white/90">Sellers Directory</h1>
+          <p className="text-white/50 mt-1">Click any seller to call, text, email, or WhatsApp them.</p>
         </div>
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl font-medium shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all duration-200"
+          className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-xl font-medium shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all duration-200"
         >
           <Plus className="w-5 h-5" />
           Add Seller
         </button>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-xl shadow-slate-200/30 overflow-hidden">
+      <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-xl shadow-black/40 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-xs">
+            <thead className="bg-white/5 border-b border-white/10 text-white/50 font-semibold uppercase tracking-wider text-xs">
               <tr>
                 <th className="px-6 py-4">Seller</th>
                 <th className="px-6 py-4">Contact</th>
@@ -201,18 +201,18 @@ export default function Sellers() {
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-white/5">
               {isLoading ? (
                 <tr>
                   <td colSpan={4} className="px-6 py-12 text-center">
-                    <Loader2 className="w-8 h-8 animate-spin text-slate-400 mx-auto" />
+                    <Loader2 className="w-8 h-8 animate-spin text-white/40 mx-auto" />
                   </td>
                 </tr>
               ) : sellers?.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-6 py-16 text-center text-slate-500">
-                    <Users className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                    <p className="text-lg font-medium text-slate-700">No sellers found</p>
+                  <td colSpan={4} className="px-6 py-16 text-center text-white/50">
+                    <Users className="w-12 h-12 text-white/30 mx-auto mb-3" />
+                    <p className="text-lg font-medium text-white/70">No sellers found</p>
                     <p>Add your first seller partner.</p>
                   </td>
                 </tr>
@@ -225,36 +225,36 @@ export default function Sellers() {
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold font-display">
+                        <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold font-display">
                           {seller.name.charAt(0).toUpperCase()}
                         </div>
-                        <div className="font-semibold text-slate-900">{seller.name}</div>
+                        <div className="font-semibold text-white/90">{seller.name}</div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-slate-600">
+                    <td className="px-6 py-4 text-white/60">
                       <div className="flex flex-wrap items-center gap-2">
                         {seller.phone1 && (
-                          <span className="inline-flex items-center gap-1 text-xs bg-green-50 text-green-700 px-2 py-1 rounded-lg">
+                          <span className="inline-flex items-center gap-1 text-xs bg-green-900/40 text-green-300 border border-green-800/50 px-2 py-1 rounded-lg">
                             <Phone className="w-3 h-3" /> {seller.phone1}
                           </span>
                         )}
                         {seller.phone2 && (
-                          <span className="inline-flex items-center gap-1 text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-lg">
+                          <span className="inline-flex items-center gap-1 text-xs bg-blue-900/40 text-blue-300 border border-blue-800/50 px-2 py-1 rounded-lg">
                             <Phone className="w-3 h-3" /> {seller.phone2}
                           </span>
                         )}
                         {seller.email && (
-                          <span className="inline-flex items-center gap-1 text-xs bg-purple-50 text-purple-700 px-2 py-1 rounded-lg">
+                          <span className="inline-flex items-center gap-1 text-xs bg-purple-900/40 text-purple-300 border border-purple-800/50 px-2 py-1 rounded-lg">
                             <Mail className="w-3 h-3" /> {seller.email}
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-slate-500">{formatDate(seller.createdAt)}</td>
+                    <td className="px-6 py-4 text-white/50">{formatDate(seller.createdAt)}</td>
                     <td className="px-6 py-4 text-right">
                       <button
                         onClick={(e) => handleDelete(seller.id, e)}
-                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors inline-flex"
+                        className="p-2 text-white/40 hover:text-red-400 hover:bg-white/5 rounded-lg transition-colors inline-flex"
                         title="Delete seller"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -280,20 +280,20 @@ export default function Sellers() {
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-700">Seller Name</label>
+            <label className="text-sm font-medium text-white/70">Seller Name</label>
             <input
               required
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
               placeholder="e.g. Sarah Goldberg"
               value={formData.name}
               onChange={e => setFormData({ ...formData, name: e.target.value })}
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-700">Phone / Contact</label>
+            <label className="text-sm font-medium text-white/70">Phone / Contact</label>
             <input
               required
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
               placeholder="e.g. (718) 555-0100"
               value={formData.contactInfo}
               onChange={e => setFormData({ ...formData, contactInfo: e.target.value })}
@@ -303,14 +303,14 @@ export default function Sellers() {
             <button
               type="button"
               onClick={() => setIsAddModalOpen(false)}
-              className="px-5 py-2.5 rounded-xl text-slate-600 font-medium hover:bg-slate-100 transition-colors"
+              className="px-5 py-2.5 rounded-xl text-white/60 font-medium hover:bg-white/5 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isCreating}
-              className="px-5 py-2.5 rounded-xl bg-primary text-white font-medium shadow-md hover:shadow-lg hover:bg-primary/90 transition-all disabled:opacity-50 flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-medium shadow-md hover:shadow-lg hover:bg-primary/90 transition-all disabled:opacity-50 flex items-center gap-2"
             >
               {isCreating && <Loader2 className="w-4 h-4 animate-spin" />}
               Save Seller

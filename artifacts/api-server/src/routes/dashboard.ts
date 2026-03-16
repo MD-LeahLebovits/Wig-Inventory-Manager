@@ -5,14 +5,17 @@ const router: IRouter = Router();
 
 router.get("/stats", async (_req, res) => {
   const [wigsResult, sellersResult, assignmentsResult] = await Promise.all([
-    supabase.from("wigs").select("id, price"),
+    supabase.from("wigs").select("id, price, cost"),
     supabase.from("sellers").select("id"),
     supabase.from("assignments").select("wig_id, status, sold_at"),
   ]);
 
-  if (wigsResult.error) return res.status(500).json({ error: wigsResult.error.message });
-  if (sellersResult.error) return res.status(500).json({ error: sellersResult.error.message });
-  if (assignmentsResult.error) return res.status(500).json({ error: assignmentsResult.error.message });
+  if (wigsResult.error)
+    return res.status(500).json({ error: wigsResult.error.message });
+  if (sellersResult.error)
+    return res.status(500).json({ error: sellersResult.error.message });
+  if (assignmentsResult.error)
+    return res.status(500).json({ error: assignmentsResult.error.message });
 
   const wigs = wigsResult.data ?? [];
   const assignments = assignmentsResult.data ?? [];
@@ -22,18 +25,33 @@ router.get("/stats", async (_req, res) => {
   for (const a of assignments) {
     const st = a.status === "active" ? "assigned" : a.status;
     const existing = wigStatusMap[a.wig_id];
-    if (!existing || st === "assigned" || (st === "sold" && existing !== "assigned")) {
+    if (
+      !existing ||
+      st === "assigned" ||
+      (st === "sold" && existing !== "assigned")
+    ) {
       wigStatusMap[a.wig_id] = st;
     }
   }
 
+  // Build wig price AND cost map
   const wigPriceMap: Record<string, number> = {};
+  const wigCostMap: Record<string, number> = {};
   for (const w of wigs) {
     wigPriceMap[w.id] = w.price ? parseFloat(w.price) : 0;
+    wigCostMap[w.id] = w.cost ? parseFloat(w.cost) : 0;
   }
 
   const soldAssignments = assignments.filter((a: any) => a.status === "sold");
-  const totalRevenue = soldAssignments.reduce((acc: number, a: any) => acc + (wigPriceMap[a.wig_id] ?? 0), 0);
+  const totalRevenue = soldAssignments.reduce(
+    (acc: number, a: any) => acc + (wigPriceMap[a.wig_id] ?? 0),
+    0,
+  );
+  const totalCost = soldAssignments.reduce(
+    (acc: number, a: any) => acc + (wigCostMap[a.wig_id] ?? 0),
+    0,
+  );
+  const totalProfit = totalRevenue - totalCost;
 
   const statusCounts = { available: 0, assigned: 0, sold: 0, returned: 0 };
   for (const w of wigs) {
@@ -50,8 +68,8 @@ router.get("/stats", async (_req, res) => {
     returnedWigs: statusCounts.returned,
     totalSellers: (sellersResult.data ?? []).length,
     totalRevenue,
-    totalCost: 0,
-    totalProfit: totalRevenue,
+    totalCost,
+    totalProfit,
   });
 });
 

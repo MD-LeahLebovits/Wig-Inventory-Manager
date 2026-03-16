@@ -76,22 +76,22 @@ export default function Inventory() {
     <Layout>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl font-display font-bold text-slate-900">Inventory</h1>
-          <p className="text-slate-500 mt-1">Manage all your wig stock, pricing, and details.</p>
+          <h1 className="text-2xl font-display font-bold text-white/90">Inventory</h1>
+          <p className="text-white/50 mt-1">Manage all your wig stock, pricing, and details.</p>
         </div>
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl font-medium shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all duration-200"
+          className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-xl font-medium shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5 transition-all duration-200"
         >
           <Plus className="w-5 h-5" />
           Add Wig
         </button>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-xl shadow-slate-200/30 overflow-hidden">
+      <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-xl shadow-black/40 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-xs">
+            <thead className="bg-white/5 border-b border-white/10 text-white/50 font-semibold uppercase tracking-wider text-xs">
               <tr>
                 <th className="px-6 py-4">Style & Details</th>
                 <th className="px-6 py-4">Status</th>
@@ -101,18 +101,18 @@ export default function Inventory() {
                 <th className="px-6 py-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-white/5">
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-12 text-center">
-                    <Loader2 className="w-8 h-8 animate-spin text-slate-400 mx-auto" />
+                    <Loader2 className="w-8 h-8 animate-spin text-white/40 mx-auto" />
                   </td>
                 </tr>
               ) : wigs?.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-16 text-center text-slate-500">
-                    <PackageX className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                    <p className="text-lg font-medium text-slate-700">No wigs found</p>
+                  <td colSpan={6} className="px-6 py-16 text-center text-white/50">
+                    <PackageX className="w-12 h-12 text-white/30 mx-auto mb-3" />
+                    <p className="text-lg font-medium text-white/70">No wigs found</p>
                     <p>Add your first wig to get started.</p>
                   </td>
                 </tr>
@@ -120,21 +120,21 @@ export default function Inventory() {
                 wigs?.map((wig) => (
                   <tr key={wig.id} className="table-row-hover">
                     <td className="px-6 py-4">
-                      <div className="font-semibold text-slate-900">{wig.style}</div>
-                      <div className="text-slate-500 mt-0.5">
+                      <div className="font-semibold text-white/90">{wig.style}</div>
+                      <div className="text-white/50 mt-0.5">
                         {wig.color} • {wig.size}
                       </div>
                     </td>
                     <td className="px-6 py-4">
                       <StatusBadge status={wig.status} />
                     </td>
-                    <td className="px-6 py-4 font-medium text-slate-700">{formatCurrency(wig.costPrice)}</td>
-                    <td className="px-6 py-4 font-medium text-emerald-600">{formatCurrency(wig.sellingPrice)}</td>
-                    <td className="px-6 py-4 text-slate-500">{formatDate(wig.createdAt)}</td>
+                    <td className="px-6 py-4 font-medium text-white/70">{formatCurrency(wig.costPrice)}</td>
+                    <td className="px-6 py-4 font-medium text-emerald-400">{formatCurrency(wig.sellingPrice)}</td>
+                    <td className="px-6 py-4 text-white/50">{formatDate(wig.createdAt)}</td>
                     <td className="px-6 py-4 text-right">
                       <button
                         onClick={() => handleDelete(wig.id)}
-                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors inline-flex"
+                        className="p-2 text-white/40 hover:text-red-400 hover:bg-white/5 rounded-lg transition-colors inline-flex"
                         title="Delete wig"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -156,10 +156,10 @@ export default function Inventory() {
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-slate-700">Style / Name</label>
+            <label className="text-sm font-medium text-white/70">Style / Name</label>
             <input
               required
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
               placeholder="e.g. Body Wave Lace Front"
               value={formData.style}
               onChange={e => setFormData({ ...formData, style: e.target.value })}
@@ -167,20 +167,20 @@ export default function Inventory() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">Color</label>
+              <label className="text-sm font-medium text-white/70">Color</label>
               <input
                 required
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                 placeholder="e.g. 1B, 613"
                 value={formData.color}
                 onChange={e => setFormData({ ...formData, color: e.target.value })}
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">Size/Length</label>
+              <label className="text-sm font-medium text-white/70">Size/Length</label>
               <input
                 required
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                 placeholder="e.g. 24 inch"
                 value={formData.size}
                 onChange={e => setFormData({ ...formData, size: e.target.value })}
@@ -189,26 +189,26 @@ export default function Inventory() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">Cost Price ($)</label>
+              <label className="text-sm font-medium text-white/70">Cost Price ($)</label>
               <input
                 required
                 type="number"
                 step="0.01"
                 min="0"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                 placeholder="0.00"
                 value={formData.costPrice}
                 onChange={e => setFormData({ ...formData, costPrice: e.target.value })}
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-slate-700">Selling Price ($)</label>
+              <label className="text-sm font-medium text-white/70">Selling Price ($)</label>
               <input
                 required
                 type="number"
                 step="0.01"
                 min="0"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                 placeholder="0.00"
                 value={formData.sellingPrice}
                 onChange={e => setFormData({ ...formData, sellingPrice: e.target.value })}
@@ -219,14 +219,14 @@ export default function Inventory() {
             <button
               type="button"
               onClick={() => setIsAddModalOpen(false)}
-              className="px-5 py-2.5 rounded-xl text-slate-600 font-medium hover:bg-slate-100 transition-colors"
+              className="px-5 py-2.5 rounded-xl text-white/60 font-medium hover:bg-white/5 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isCreating}
-              className="px-5 py-2.5 rounded-xl bg-primary text-white font-medium shadow-md hover:shadow-lg hover:bg-primary/90 transition-all disabled:opacity-50 flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-medium shadow-md hover:shadow-lg hover:bg-primary/90 transition-all disabled:opacity-50 flex items-center gap-2"
             >
               {isCreating && <Loader2 className="w-4 h-4 animate-spin" />}
               Save Item

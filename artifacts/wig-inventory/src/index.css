@@ -48,39 +48,38 @@
 }
 
 :root {
-  /* Luxury Wig Boutique Theme */
-  --background: 270 30% 96%;
-  --foreground: 270 20% 15%;
-  
-  --border: 270 15% 85%;
-  --input: 270 15% 85%;
-  --ring: 280 50% 35%;
+  --background: 260 20% 8%;
+  --foreground: 270 40% 90%;
 
-  --card: 0 0% 100%;
-  --card-foreground: 270 20% 15%;
-  --card-border: 270 15% 85%;
+  --border: 260 18% 20%;
+  --input: 260 18% 16%;
+  --ring: 270 55% 72%;
 
-  --primary: 280 50% 35%;
-  --primary-foreground: 0 0% 100%;
+  --card: 260 18% 12%;
+  --card-foreground: 270 40% 90%;
+  --card-border: 260 18% 20%;
 
-  --secondary: 270 25% 92%;
-  --secondary-foreground: 280 50% 35%;
+  --primary: 270 55% 72%;
+  --primary-foreground: 260 20% 8%;
 
-  --muted: 270 20% 93%;
-  --muted-foreground: 270 15% 45%;
+  --secondary: 260 18% 18%;
+  --secondary-foreground: 270 40% 85%;
 
-  --accent: 270 25% 88%;
-  --accent-foreground: 280 50% 35%;
+  --muted: 260 18% 16%;
+  --muted-foreground: 270 25% 60%;
 
-  --destructive: 0 70% 50%;
+  --accent: 270 30% 22%;
+  --accent-foreground: 270 50% 80%;
+
+  --destructive: 0 60% 50%;
   --destructive-foreground: 0 0% 100%;
 
-  --sidebar: 270 25% 92%;
-  --sidebar-foreground: 270 20% 20%;
-  --sidebar-border: 270 15% 85%;
-  --sidebar-primary: 280 50% 35%;
-  --sidebar-accent: 270 20% 88%;
-  --sidebar-accent-foreground: 270 20% 15%;
+  --sidebar: 260 25% 6%;
+  --sidebar-foreground: 270 35% 85%;
+  --sidebar-border: 260 18% 14%;
+  --sidebar-primary: 270 55% 72%;
+  --sidebar-accent: 260 18% 14%;
+  --sidebar-accent-foreground: 270 40% 90%;
 }
 
 @layer base {
@@ -93,16 +92,17 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight;
+    @apply font-display tracking-tight text-primary;
   }
 }
 
 @layer utilities {
   .glass-panel {
-    @apply bg-white/80 backdrop-blur-md border border-white/20 shadow-xl shadow-slate-200/50;
+    @apply backdrop-blur-md border border-white/10 shadow-xl;
+    background: hsl(260 18% 12% / 0.85);
   }
   
   .table-row-hover {
-    @apply hover:bg-slate-50/80 transition-colors duration-150;
+    @apply hover:bg-white/5 transition-colors duration-150;
   }
 }
