@@ -8,6 +8,7 @@ const createWigSchema = z.object({
   style: z.string().min(1),
   color: z.string().min(1),
   size: z.string().min(1),
+  barcode: z.string().optional().nullable(),
   costPrice: z.number().nullable().optional(),
   sellingPrice: z.number().positive(),
 });
@@ -98,6 +99,7 @@ router.post("/", async (req, res) => {
     color: parsed.data.color,
     size: parsed.data.size,
     price: parsed.data.sellingPrice,
+    barcode: parsed.data.barcode ?? null,
     created_at: new Date().toISOString(),
   };
 
