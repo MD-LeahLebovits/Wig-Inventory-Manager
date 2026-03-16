@@ -52,7 +52,7 @@ function mapAssignment(a: any) {
     sellerId: a.seller_id,
     status,
     assignedAt: a.assigned_at,
-    updatedAt: a.sold_at ?? a.returned_at ?? a.assigned_at,
+    updatedAt: a.dispatched_at ?? a.sold_at ?? a.returned_at ?? a.assigned_at,
     wig: mapWig(a.wigs, status),
     seller: mapSeller(a.sellers),
   };
@@ -126,6 +126,7 @@ router.patch("/:id/status", async (req, res) => {
   const now = new Date().toISOString();
   const dbStatus = parsed.data.status === "assigned" ? "active" : parsed.data.status;
   const updateFields: any = { status: dbStatus };
+  if (parsed.data.status === "dispatched") updateFields.dispatched_at = now;
   if (parsed.data.status === "sold") updateFields.sold_at = now;
   if (parsed.data.status === "returned") updateFields.returned_at = now;
 
