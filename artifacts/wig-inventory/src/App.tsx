@@ -8,6 +8,7 @@ import Inventory from "@/pages/Inventory";
 import Sellers from "@/pages/Sellers";
 import Assignments from "@/pages/Assignments";
 import Scan from "@/pages/Scan";
+import Reorder from "@/pages/Reorder";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -27,6 +28,7 @@ function Router() {
       <Route path="/sellers" component={Sellers} />
       <Route path="/assignments" component={Assignments} />
       <Route path="/scan" component={Scan} />
+      <Route path="/reorder" component={Reorder} />
       <Route component={NotFound} />
     </Switch>
   );

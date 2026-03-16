@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Package, Users, Tag, ScanLine, LogOut, Bell } from "lucide-react";
+import { LayoutDashboard, Package, Users, Tag, ScanLine, ShoppingCart, LogOut, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: "/sellers", label: "Sellers", icon: Users },
   { href: "/assignments", label: "Assignments", icon: Tag },
   { href: "/scan", label: "Scan Wig", icon: ScanLine },
+  { href: "/reorder", label: "Reorder", icon: ShoppingCart },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
