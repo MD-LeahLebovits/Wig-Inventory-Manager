@@ -536,12 +536,12 @@ export default function Dispatched() {
                         <button
                           onClick={() => handleMarkReceived(a.id)}
                           disabled={isMarking}
-                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-900/30 text-emerald-300 border border-emerald-800/40 hover:bg-emerald-900/50 transition-colors flex items-center gap-1.5 disabled:opacity-50"
+                          className="px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-400 active:scale-95 transition-all shadow-md shadow-emerald-900/50 flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed ring-1 ring-emerald-400/40"
                         >
                           {isMarking
                             ? <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                             : <CheckCheck className="w-3.5 h-3.5" />}
-                          Received
+                          Mark as Received
                         </button>
                         <button
                           onClick={() => toggleExpand(a.id)}
