@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Package, Users, Tag, ScanLine, ShoppingCart, RotateCcw, LogOut, Bell, Clock } from "lucide-react";
+import { LayoutDashboard, Package, Users, Tag, ScanLine, ShoppingCart, RotateCcw, LogOut, Bell, Clock, Send } from "lucide-react";
 import { useOrder } from "@/context/OrderContext";
 import { useGetAssignments } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/sellers", label: "Sellers", icon: Users },
   { href: "/assignments", label: "Assignments", icon: Tag },
   { href: "/pending", label: "Pending Shipments", icon: Clock },
+  { href: "/dispatched", label: "Dispatched", icon: Send },
   { href: "/scan", label: "Scan Wig", icon: ScanLine },
   { href: "/reorder", label: "Reorder Center", icon: RotateCcw },
 ];
@@ -21,6 +22,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const orderCount = items.reduce((s, i) => s + (parseInt(i.quantity) || 0), 0);
   const { data: allAssignments } = useGetAssignments();
   const pendingCount = (allAssignments || []).filter((a) => a.status === "pending").length;
+  const dispatchedCount = (allAssignments || []).filter((a) => a.status === "dispatched").length;
 
   return (
     <div className="flex h-screen w-full bg-background overflow-hidden">
@@ -34,7 +36,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="text-xs font-semibold text-white/30 uppercase tracking-wider mb-4 px-2">Main Menu</div>
           {NAV_ITEMS.map((item) => {
             const isActive = location === item.href;
-            const badge = item.href === "/pending" && pendingCount > 0 ? pendingCount : null;
+            const badge =
+              item.href === "/pending" && pendingCount > 0 ? { count: pendingCount, color: "bg-orange-500/80" } :
+              item.href === "/dispatched" && dispatchedCount > 0 ? { count: dispatchedCount, color: "bg-blue-500/80" } :
+              null;
             return (
               <Link 
                 key={item.href} 
@@ -51,11 +56,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 {badge !== null && (
                   <span className={cn(
                     "text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1",
-                    isActive
-                      ? "bg-white/30 text-white"
-                      : "bg-orange-500/80 text-white"
+                    isActive ? "bg-white/30 text-white" : `${badge.color} text-white`
                   )}>
-                    {badge}
+                    {badge.count}
                   </span>
                 )}
               </Link>

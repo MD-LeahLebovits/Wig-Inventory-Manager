@@ -5,6 +5,7 @@ import sellersRouter from "./sellers";
 import assignmentsRouter from "./assignments";
 import dashboardRouter from "./dashboard";
 import stockRouter from "./stock";
+import trackingRouter from "./tracking";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use("/sellers", sellersRouter);
 router.use("/assignments", assignmentsRouter);
 router.use("/dashboard", dashboardRouter);
 router.use("/stock", stockRouter);
+router.use("/tracking", trackingRouter);
 
 export default router;

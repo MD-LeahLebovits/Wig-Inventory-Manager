@@ -25,17 +25,22 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Inventory**: Add wigs; search/filter by style, color, size, status; view and delete
 - **Sellers**: Add sellers; search by name/phone/email; view and delete
 - **Assignments**: Assign available wigs to sellers; mark as sold or returned; delete. Filters by status/color/size/seller
-- **Pending Shipments**: New workflow page for assignments in "pending" status. Features: checkboxes for bulk ops, print shipping label per row, mark as dispatched (→ "assigned"), address toggle (work/home), bulk "Group for Courier" modal that groups selected sellers by ZIP code
-- **Courier Modal**: Groups pending shipments by ZIP code from seller addresses, shows stop list per area, phone-call link per seller, print dispatch sheet
+- **Pending Shipments**: Shows only "pending" assignments. Features: checkboxes, print shipping label, "Dispatch" button (→ dispatched), address toggle (work/home), bulk "Group for Courier" modal grouped by ZIP
+- **Dispatched**: Tracks all "dispatched" packages in transit. Per row: UPS tracking (number, "Track on UPS" link, "Check Status" auto-marks received) or Courier/Uber tracking (name, contact, phone link, custom URL). "Received" button manually marks as assigned. Auto-marks via UPS API when package is delivered (requires UPS_CLIENT_ID + UPS_CLIENT_SECRET)
+- **Courier Modal**: Groups pending shipments by ZIP code, shows stop list per area, phone-call links, print dispatch sheet
 - **Barcode Scan**: Scan wig barcodes
 - **Reorder Center**: Manage reorders
 - **My Order**: Purchase order flow
 
 ### Assignment Status Flow
-- New assignments default to **"pending"** in the DB
-- Legacy "active" DB status maps to **"assigned"** in the API
-- API update accepts: `pending` → `assigned` → `sold` / `returned`
-- Pending Shipments page handles the pending → assigned transition ("Dispatched" button)
+```
+pending → dispatched → assigned (active in DB) → sold / returned
+```
+- New assignments default to `pending` (Supabase DB)
+- Click "Dispatch" → `dispatched` (package in transit)
+- QR scan delivery or UPS auto-check → `active` in DB (API: `assigned`)
+- Tracking data stored in local PostgreSQL `shipment_tracking` table (keyed by assignment_id)
+- UPS auto-check requires `UPS_CLIENT_ID` + `UPS_CLIENT_SECRET` env vars (OAuth2)
 
 ### Artifact
 - Frontend: `artifacts/wig-inventory` (React + Vite at `/`)
@@ -45,7 +50,12 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `GET/POST /api/wigs`, `DELETE /api/wigs/:id`
 - `GET/POST /api/sellers`, `DELETE /api/sellers/:id`
 - `GET/POST /api/assignments`, `PATCH /api/assignments/:id/status`, `DELETE /api/assignments/:id`
+- `GET /api/assignments/:id/deliver` — QR delivery confirmation (marks dispatched → active)
 - `GET /api/dashboard/stats`
+- `GET /api/tracking` — all tracking records
+- `GET /api/tracking/:assignmentId` — tracking for one assignment
+- `PUT /api/tracking/:assignmentId` — upsert tracking info (UPS # or courier details)
+- `POST /api/tracking/:assignmentId/check` — check UPS delivery status + auto-mark received
 
 ### DB Schema
 - `wigs` table: id, style, color, size, cost_price, selling_price, status (available/assigned/sold/returned), created_at
