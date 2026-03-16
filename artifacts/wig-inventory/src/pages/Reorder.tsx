@@ -32,7 +32,7 @@ interface StockAssignment {
 }
 
 interface ReorderForm {
-  quantity: number;
+  quantity: string;
   unitCost: string;
   supplierName: string;
   supplierContact: string;
@@ -121,7 +121,7 @@ function AssignmentsPanel({ name, size, color, onClose }: { name: string; size: 
 function ReorderModal({ group, onClose }: { group: StockGroup; onClose: () => void }) {
   const [step, setStep] = useState<"form" | "preview">("form");
   const [form, setForm] = useState<ReorderForm>({
-    quantity: Math.max(group.threshold - group.available + 5, 5),
+    quantity: String(Math.max(group.threshold - group.available + 5, 5)),
     unitCost: "",
     supplierName: "China Wig Supplier",
     supplierContact: "",
@@ -129,8 +129,9 @@ function ReorderModal({ group, onClose }: { group: StockGroup; onClose: () => vo
     notes: "",
   });
 
-  const totalCost = form.unitCost && !isNaN(parseFloat(form.unitCost))
-    ? (parseFloat(form.unitCost) * form.quantity).toFixed(2)
+  const parsedQty = parseInt(form.quantity) || 0;
+  const totalCost = form.unitCost && !isNaN(parseFloat(form.unitCost)) && parsedQty > 0
+    ? (parseFloat(form.unitCost) * parsedQty).toFixed(2)
     : null;
 
   const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
@@ -284,7 +285,7 @@ function ReorderModal({ group, onClose }: { group: StockGroup; onClose: () => vo
                 type="number"
                 min={1}
                 value={form.quantity}
-                onChange={(e) => update("quantity", Math.max(1, parseInt(e.target.value) || 1))}
+                onChange={(e) => update("quantity", e.target.value)}
                 className="w-full bg-[hsl(260,18%,16%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary"
               />
             </div>
