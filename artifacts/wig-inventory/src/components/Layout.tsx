@@ -92,17 +92,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col min-w-0 bg-[hsl(260,20%,8%)]">
-        <header className="h-16 flex-shrink-0 bg-[hsl(260,18%,10%)]/90 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-8 z-10">
+      <main className="flex-1 flex flex-col min-w-0 bg-[hsl(285,22%,7%)]">
+        <header className="h-16 flex-shrink-0 bg-[hsl(285,18%,10%)]/90 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-8 z-10">
           <h2 className="font-display font-semibold text-xl text-white/90">
             {NAV_ITEMS.find(i => i.href === location)?.label ?? (location === "/order" ? "My Order" : "Dashboard")}
           </h2>
           <div className="flex items-center gap-4">
             <button className="p-2 text-white/40 hover:text-white/80 hover:bg-white/10 rounded-full transition-colors relative">
               <Bell className="w-5 h-5" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-[hsl(260,18%,10%)]" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-[hsl(285,18%,10%)]" />
             </button>
-            <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-primary to-blue-400 text-white flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-[hsl(260,18%,10%)]">
+            <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-primary to-blue-400 text-white flex items-center justify-center font-bold text-sm shadow-sm ring-2 ring-[hsl(285,18%,10%)]">
               AD
             </div>
           </div>

@@ -41,7 +41,7 @@ export function Modal({ isOpen, onClose, title, description, children }: ModalPr
             transition={{ duration: 0.2, type: "spring", bounce: 0.3 }}
             className="fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 p-4 sm:p-6"
           >
-            <div className="flex flex-col gap-4 rounded-2xl bg-[hsl(260,18%,12%)] p-6 shadow-2xl shadow-black/40 ring-1 ring-white/10">
+            <div className="flex flex-col gap-4 rounded-2xl bg-[hsl(285,18%,11%)] p-6 shadow-2xl shadow-black/40 ring-1 ring-white/10">
               <div className="flex items-start justify-between">
                 <div>
                   <h2 className="text-xl font-bold text-white/90 font-display">{title}</h2>

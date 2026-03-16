@@ -208,7 +208,7 @@ export default function Scan() {
     );
   };
 
-  const inputClass = "w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all";
+  const inputClass = "w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all";
 
   return (
     <Layout>
@@ -220,7 +220,7 @@ export default function Scan() {
       <div className="max-w-lg mx-auto space-y-5">
 
         {/* Camera scanner */}
-        <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-lg shadow-black/40 overflow-hidden">
+        <div className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-lg shadow-black/40 overflow-hidden">
           <div className="relative bg-slate-900 aspect-video flex items-center justify-center">
             <video ref={videoRef} className={`w-full h-full object-cover ${cameraActive ? "block" : "hidden"}`} muted playsInline />
             {cameraActive && (
@@ -255,7 +255,7 @@ export default function Scan() {
         </div>
 
         {/* Manual / USB input */}
-        <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-sm shadow-black/40 p-4">
+        <div className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-sm shadow-black/40 p-4">
           <p className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-3">Or enter barcode manually</p>
           <form onSubmit={handleManualSubmit} className="flex gap-2">
             <input
@@ -263,7 +263,7 @@ export default function Scan() {
               value={manualBarcode}
               onChange={e => setManualBarcode(e.target.value)}
               placeholder="Scan with USB scanner or type barcode…"
-              className="flex-1 px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+              className="flex-1 px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
               autoFocus
             />
             <button type="submit" disabled={!manualBarcode.trim() || phase.kind === "loading"} className="px-4 py-2.5 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50">
@@ -274,7 +274,7 @@ export default function Scan() {
 
         {/* Loading */}
         {phase.kind === "loading" && (
-          <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-sm shadow-black/40 p-8 flex flex-col items-center gap-3 text-white/50">
+          <div className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-sm shadow-black/40 p-8 flex flex-col items-center gap-3 text-white/50">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
             <p>Looking up <span className="font-mono font-semibold text-white/80">{phase.barcode}</span>…</p>
           </div>
@@ -282,7 +282,7 @@ export default function Scan() {
 
         {/* Not found — with Add to Inventory option */}
         {phase.kind === "not_found" && (
-          <div className="bg-[hsl(260,18%,12%)] border border-amber-900/50 rounded-2xl shadow-sm shadow-black/40 overflow-hidden">
+          <div className="bg-[hsl(285,18%,11%)] border border-amber-900/50 rounded-2xl shadow-sm shadow-black/40 overflow-hidden">
             <div className="p-6">
               <div className="flex items-start gap-3 mb-5">
                 <Package className="w-8 h-8 text-amber-500 flex-shrink-0 mt-0.5" />
@@ -310,7 +310,7 @@ export default function Scan() {
 
         {/* Register new wig form */}
         {phase.kind === "register" && (
-          <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-sm shadow-black/40 overflow-hidden">
+          <div className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-sm shadow-black/40 overflow-hidden">
             <div className="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <div>
                 <p className="font-semibold text-white/90">Add New Wig</p>
@@ -389,7 +389,7 @@ export default function Scan() {
 
         {/* Wig found — show details + actions */}
         {phase.kind === "result" && (
-          <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-sm shadow-black/40 overflow-hidden">
+          <div className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-sm shadow-black/40 overflow-hidden">
             <div className="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <div>
                 <div className="font-semibold text-white/90 text-lg">{phase.wig.style}</div>
@@ -414,7 +414,7 @@ export default function Scan() {
                   <select
                     value={selectedSellerId}
                     onChange={e => setSelectedSellerId(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm mb-3"
+                    className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm mb-3"
                   >
                     <option value="">Select a seller…</option>
                     {sellers?.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -473,7 +473,7 @@ export default function Scan() {
                 <select
                   value={selectedSellerId}
                   onChange={e => setSelectedSellerId(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-emerald-800/50 bg-[hsl(260,18%,16%)] text-white/80 focus:ring-2 focus:ring-primary/20 outline-none text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border border-emerald-800/50 bg-[hsl(285,18%,15%)] text-white/80 focus:ring-2 focus:ring-primary/20 outline-none text-sm"
                 >
                   <option value="">Select a seller…</option>
                   {sellers?.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}

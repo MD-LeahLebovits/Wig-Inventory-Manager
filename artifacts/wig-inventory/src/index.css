@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Dancing+Script:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,100;0,200;0,300;0,400;0,600;1,100;1,300&family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -37,8 +37,9 @@
   --color-sidebar-accent: hsl(var(--sidebar-accent));
   --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
 
+  /* Brand fonts */
   --font-sans: 'Inter', sans-serif;
-  --font-display: 'Dancing Script', cursive;
+  --font-display: 'Josefin Sans', sans-serif;
 
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
@@ -48,38 +49,43 @@
 }
 
 :root {
-  --background: 260 20% 8%;
-  --foreground: 270 40% 90%;
+  /* Brand purple: hsl(285, 72%, ...) — matches natureal Paris vivid violet */
+  /* Brand mahogany: warm reddish-brown accent */
 
-  --border: 260 18% 20%;
-  --input: 260 18% 16%;
-  --ring: 270 55% 72%;
+  --background: 285 22% 7%;
+  --foreground: 285 30% 92%;
 
-  --card: 260 18% 12%;
-  --card-foreground: 270 40% 90%;
-  --card-border: 260 18% 20%;
+  --border: 285 18% 20%;
+  --input: 285 18% 15%;
+  --ring: 285 68% 65%;
 
-  --primary: 270 55% 72%;
-  --primary-foreground: 260 20% 8%;
+  --card: 285 18% 11%;
+  --card-foreground: 285 30% 92%;
+  --card-border: 285 18% 18%;
 
-  --secondary: 260 18% 18%;
-  --secondary-foreground: 270 40% 85%;
+  /* Primary = brand vivid purple */
+  --primary: 285 68% 65%;
+  --primary-foreground: 285 22% 7%;
 
-  --muted: 260 18% 16%;
-  --muted-foreground: 270 25% 60%;
+  --secondary: 285 18% 17%;
+  --secondary-foreground: 285 30% 88%;
 
-  --accent: 270 30% 22%;
-  --accent-foreground: 270 50% 80%;
+  --muted: 285 18% 15%;
+  --muted-foreground: 285 20% 58%;
+
+  --accent: 285 28% 20%;
+  --accent-foreground: 285 50% 82%;
 
   --destructive: 0 60% 50%;
   --destructive-foreground: 0 0% 100%;
 
-  --sidebar: 260 25% 6%;
-  --sidebar-foreground: 270 35% 85%;
-  --sidebar-border: 260 18% 14%;
-  --sidebar-primary: 270 55% 72%;
-  --sidebar-accent: 260 18% 14%;
-  --sidebar-accent-foreground: 270 40% 90%;
+  /* Sidebar: near-black with brand hue */
+  --sidebar: 285 28% 5%;
+  --sidebar-foreground: 285 30% 88%;
+  --sidebar-border: 285 18% 13%;
+  --sidebar-primary: 285 68% 65%;
+  --sidebar-accent: 285 18% 12%;
+  --sidebar-accent-foreground: 285 30% 92%;
 }
 
 @layer base {
@@ -99,9 +105,9 @@
 @layer utilities {
   .glass-panel {
     @apply backdrop-blur-md border border-white/10 shadow-xl;
-    background: hsl(260 18% 12% / 0.85);
+    background: hsl(285 18% 11% / 0.85);
   }
-  
+
   .table-row-hover {
     @apply hover:bg-white/5 transition-colors duration-150;
   }

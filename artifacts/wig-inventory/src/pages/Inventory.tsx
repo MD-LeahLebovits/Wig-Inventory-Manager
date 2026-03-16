@@ -114,7 +114,7 @@ export default function Inventory() {
     }
   };
 
-  const selectClass = "w-full px-3 py-2 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all appearance-none cursor-pointer";
+  const selectClass = "w-full px-3 py-2 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all appearance-none cursor-pointer";
 
   return (
     <Layout>
@@ -141,7 +141,7 @@ export default function Inventory() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search by style, color, or size…"
-            className="w-full pl-11 pr-4 py-3 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 shadow-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+            className="w-full pl-11 pr-4 py-3 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 shadow-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
           />
         </div>
         <button
@@ -149,13 +149,13 @@ export default function Inventory() {
           className={`flex items-center gap-2 px-4 py-3 rounded-xl border text-sm font-medium transition-all shadow-sm ${
             showFilters || activeFilterCount > 0
               ? "bg-primary text-primary-foreground border-primary shadow-primary/20"
-              : "bg-[hsl(260,18%,12%)] border-white/10 text-white/60 hover:border-primary hover:text-primary"
+              : "bg-[hsl(285,18%,11%)] border-white/10 text-white/60 hover:border-primary hover:text-primary"
           }`}
         >
           <SlidersHorizontal className="w-4 h-4" />
           Filters
           {activeFilterCount > 0 && (
-            <span className="ml-1 bg-[hsl(260,18%,12%)] text-primary text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+            <span className="ml-1 bg-[hsl(285,18%,11%)] text-primary text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
@@ -163,7 +163,7 @@ export default function Inventory() {
         {hasAnyFilter && (
           <button
             onClick={clearAll}
-            className="flex items-center gap-1.5 px-4 py-3 rounded-xl border border-white/10 bg-[hsl(260,18%,12%)] text-sm font-medium text-white/50 hover:text-red-400 hover:border-red-900/50 transition-all shadow-sm"
+            className="flex items-center gap-1.5 px-4 py-3 rounded-xl border border-white/10 bg-[hsl(285,18%,11%)] text-sm font-medium text-white/50 hover:text-red-400 hover:border-red-900/50 transition-all shadow-sm"
           >
             <X className="w-4 h-4" />
             Clear
@@ -173,7 +173,7 @@ export default function Inventory() {
 
       {/* Filter dropdowns */}
       {showFilters && (
-        <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-sm p-4 mb-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-sm p-4 mb-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div>
             <label className="text-xs font-semibold text-white/40 uppercase tracking-wider block mb-1.5">Status</label>
             <select value={filters.status} onChange={e => setFilter("status", e.target.value)} className={selectClass}>
@@ -228,7 +228,7 @@ export default function Inventory() {
         </p>
       )}
 
-      <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-xl shadow-black/40 overflow-hidden">
+      <div className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-xl shadow-black/40 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-white/5 border-b border-white/10 text-white/50 font-semibold uppercase tracking-wider text-xs">
@@ -309,7 +309,7 @@ export default function Inventory() {
             <label className="text-sm font-medium text-white/70">Style / Name</label>
             <input
               required
-              className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 focus:bg-[hsl(285,18%,17%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
               placeholder="e.g. Body Wave Lace Front"
               value={formData.style}
               onChange={e => setFormData({ ...formData, style: e.target.value })}
@@ -320,7 +320,7 @@ export default function Inventory() {
               <label className="text-sm font-medium text-white/70">Color</label>
               <input
                 required
-                className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 focus:bg-[hsl(285,18%,17%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                 placeholder="e.g. 1B, 613"
                 value={formData.color}
                 onChange={e => setFormData({ ...formData, color: e.target.value })}
@@ -330,7 +330,7 @@ export default function Inventory() {
               <label className="text-sm font-medium text-white/70">Size/Length</label>
               <input
                 required
-                className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 focus:bg-[hsl(285,18%,17%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                 placeholder="e.g. 24 inch"
                 value={formData.size}
                 onChange={e => setFormData({ ...formData, size: e.target.value })}
@@ -345,7 +345,7 @@ export default function Inventory() {
                 type="number"
                 step="0.01"
                 min="0"
-                className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 focus:bg-[hsl(285,18%,17%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                 placeholder="0.00"
                 value={formData.costPrice}
                 onChange={e => setFormData({ ...formData, costPrice: e.target.value })}
@@ -358,7 +358,7 @@ export default function Inventory() {
                 type="number"
                 step="0.01"
                 min="0"
-                className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 focus:bg-[hsl(285,18%,17%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
                 placeholder="0.00"
                 value={formData.sellingPrice}
                 onChange={e => setFormData({ ...formData, sellingPrice: e.target.value })}

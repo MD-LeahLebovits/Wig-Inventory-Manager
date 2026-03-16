@@ -91,7 +91,7 @@ export function ShippingLabelModal({ assignment, onClose }: ShippingLabelProps) 
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-2xl w-full max-w-xl">
+      <div className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-2xl w-full max-w-xl">
 
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/10">

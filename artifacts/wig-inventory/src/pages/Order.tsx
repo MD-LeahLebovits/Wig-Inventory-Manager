@@ -36,7 +36,7 @@ function PurchaseOrderPreview({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-2xl w-full max-w-3xl mx-4 max-h-[90vh] flex flex-col"
+        className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-2xl w-full max-w-3xl mx-4 max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
@@ -208,7 +208,7 @@ export default function Order() {
         </div>
       </div>
 
-      <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl overflow-hidden">
+      <div className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl overflow-hidden">
         <div className="px-6 py-3.5 border-b border-white/10 bg-white/5">
           <p className="text-xs font-semibold text-white/40 uppercase tracking-wider">Order Items</p>
         </div>
@@ -226,7 +226,7 @@ export default function Order() {
                   min={1}
                   value={item.quantity}
                   onChange={(e) => updateQty(item.id, e.target.value)}
-                  className="w-20 bg-[hsl(260,18%,16%)] border border-white/10 rounded-lg px-3 py-1.5 text-white/80 text-sm text-center focus:outline-none focus:border-primary"
+                  className="w-20 bg-[hsl(285,18%,15%)] border border-white/10 rounded-lg px-3 py-1.5 text-white/80 text-sm text-center focus:outline-none focus:border-primary"
                 />
               </div>
               <button
@@ -241,7 +241,7 @@ export default function Order() {
       </div>
 
       {showForm && (
-        <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl p-6 space-y-5">
+        <div className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl p-6 space-y-5">
           <h2 className="font-display text-xl text-white/90">Order Details</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -251,7 +251,7 @@ export default function Order() {
                 type="text"
                 value={form.supplierName}
                 onChange={(e) => updateForm("supplierName", e.target.value)}
-                className="w-full bg-[hsl(260,18%,16%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary"
+                className="w-full bg-[hsl(285,18%,15%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary"
               />
             </div>
             <div>
@@ -261,7 +261,7 @@ export default function Order() {
                 placeholder="e.g. wechat: supplier123"
                 value={form.supplierContact}
                 onChange={(e) => updateForm("supplierContact", e.target.value)}
-                className="w-full bg-[hsl(260,18%,16%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary"
+                className="w-full bg-[hsl(285,18%,15%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -300,7 +300,7 @@ export default function Order() {
                       placeholder="0.00"
                       value={form.unitCosts[item.id] ?? ""}
                       onChange={(e) => updateUnitCost(item.id, e.target.value)}
-                      className="w-full bg-[hsl(260,18%,16%)] border border-white/10 rounded-xl pl-7 pr-3 py-1.5 text-white/80 text-sm focus:outline-none focus:border-primary"
+                      className="w-full bg-[hsl(285,18%,15%)] border border-white/10 rounded-xl pl-7 pr-3 py-1.5 text-white/80 text-sm focus:outline-none focus:border-primary"
                     />
                   </div>
                 </div>
@@ -315,7 +315,7 @@ export default function Order() {
               placeholder="Specific requirements, color match notes, urgency…"
               value={form.notes}
               onChange={(e) => updateForm("notes", e.target.value)}
-              className="w-full bg-[hsl(260,18%,16%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary resize-none"
+              className="w-full bg-[hsl(285,18%,15%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary resize-none"
             />
           </div>
 

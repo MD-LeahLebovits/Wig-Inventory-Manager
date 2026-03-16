@@ -8,18 +8,18 @@ import {
   PieChart, Pie, Cell, Legend
 } from "recharts";
 
-const PURPLE_LIGHT  = "#c4b5fd"; // violet-300 — matches primary
-const PURPLE_MID    = "#9575cd"; // medium purple
-const PURPLE_DEEP   = "#7c3aed"; // deep violet
-const BROWN_WARM    = "#c49a6c"; // caramel / warm gold
-const BROWN_MED     = "#9a6b47"; // medium brown
-const BROWN_DARK    = "#7a4f35"; // dark walnut
+const PURPLE_LIGHT  = "#d580f0"; // brand violet-light
+const PURPLE_MID    = "#a940d4"; // brand purple mid
+const PURPLE_DEEP   = "#7b18a8"; // brand purple deep
+const BROWN_WARM    = "#c4846c"; // mahogany warm
+const BROWN_MED     = "#9a5a47"; // mahogany mid
+const BROWN_DARK    = "#7a3f30"; // mahogany dark
 
 function StatCard({ title, value, icon: Icon, description, trend, accent }: any) {
   return (
     <div
       className="rounded-2xl p-6 border border-white/10 shadow-lg shadow-black/40 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
-      style={{ background: "hsl(260,18%,12%)" }}
+      style={{ background: "hsl(285,18%,11%)" }}
     >
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-sm font-medium text-white/50">{title}</h3>
@@ -88,7 +88,7 @@ export default function Dashboard() {
   const tooltipStyle = {
     borderRadius: "12px",
     border: "1px solid rgba(255,255,255,0.1)",
-    background: "hsl(260,18%,12%)",
+    background: "hsl(285,18%,11%)",
     color: "#e8e0f5",
     boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.4)",
   };
@@ -132,7 +132,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Inventory Status Pie */}
-        <div className="bg-[hsl(260,18%,12%)] rounded-2xl p-6 border border-white/10 shadow-lg shadow-black/40">
+        <div className="bg-[hsl(285,18%,11%)] rounded-2xl p-6 border border-white/10 shadow-lg shadow-black/40">
           <h3 className="text-lg font-display font-bold text-white/90 mb-6">Inventory Status</h3>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
@@ -145,7 +145,7 @@ export default function Dashboard() {
                   outerRadius={100}
                   paddingAngle={4}
                   dataKey="value"
-                  stroke="hsl(260,20%,8%)"
+                  stroke="hsl(285,22%,7%)"
                   strokeWidth={2}
                   isAnimationActive={false}
                 >
@@ -167,7 +167,7 @@ export default function Dashboard() {
         </div>
 
         {/* Financial Overview Bar */}
-        <div className="bg-[hsl(260,18%,12%)] rounded-2xl p-6 border border-white/10 shadow-lg shadow-black/40">
+        <div className="bg-[hsl(285,18%,11%)] rounded-2xl p-6 border border-white/10 shadow-lg shadow-black/40">
           <h3 className="text-lg font-display font-bold text-white/90 mb-6">Financial Overview</h3>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">

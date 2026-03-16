@@ -8,7 +8,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
   const normalized = status.toLowerCase();
   
   const variants: Record<string, string> = {
-    available: "bg-[hsl(260,18%,14%)] text-primary border-primary/20",
+    available: "bg-[hsl(285,18%,13%)] text-primary border-primary/20",
     pending:   "bg-orange-900/40 text-orange-300 border-orange-800/50",
     assigned:  "bg-emerald-900/40 text-emerald-300 border-emerald-800/50",
     sold:      "bg-teal-900/40 text-teal-300 border-teal-800/50",

@@ -149,7 +149,7 @@ export default function PendingShipments() {
               placeholder="Search wig or seller…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 bg-[hsl(260,18%,16%)] border border-white/10 rounded-lg text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50"
+              className="w-full pl-9 pr-8 py-2 bg-[hsl(285,18%,15%)] border border-white/10 rounded-lg text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50"
             />
             {searchQuery && (
               <button
@@ -164,7 +164,7 @@ export default function PendingShipments() {
 
         {/* Bulk action bar */}
         {hasSelected && (
-          <div className="flex items-center justify-between gap-4 flex-wrap px-4 py-3 bg-[hsl(260,18%,14%)] border border-primary/20 rounded-xl">
+          <div className="flex items-center justify-between gap-4 flex-wrap px-4 py-3 bg-[hsl(285,18%,13%)] border border-primary/20 rounded-xl">
             <p className="text-sm text-white/70">
               <span className="font-semibold text-white">{selectedAssignments.length}</span>{" "}
               item{selectedAssignments.length !== 1 ? "s" : ""} selected
@@ -196,7 +196,7 @@ export default function PendingShipments() {
         )}
 
         {/* Table */}
-        <div className="bg-[hsl(260,18%,12%)] border border-white/8 rounded-2xl overflow-hidden">
+        <div className="bg-[hsl(285,18%,11%)] border border-white/8 rounded-2xl overflow-hidden">
           {isLoading ? (
             <div className="flex items-center justify-center h-48 text-white/40">
               <Package className="w-8 h-8 animate-pulse" />
@@ -211,7 +211,7 @@ export default function PendingShipments() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-[hsl(260,20%,10%)] border-b border-white/8">
+                <thead className="bg-[hsl(285,20%,9%)] border-b border-white/8">
                   <tr>
                     <th className="px-4 py-3 text-left w-10">
                       <input
@@ -316,7 +316,7 @@ export default function PendingShipments() {
                           <div className="flex items-center gap-2 justify-end flex-wrap">
                             <button
                               onClick={() => setLabelTarget(a)}
-                              className="px-3 py-1.5 bg-[hsl(260,18%,20%)] text-white/70 hover:text-white border border-white/10 hover:border-white/20 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                              className="px-3 py-1.5 bg-[hsl(285,18%,20%)] text-white/70 hover:text-white border border-white/10 hover:border-white/20 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors"
                             >
                               <Printer className="w-3.5 h-3.5" />
                               Label

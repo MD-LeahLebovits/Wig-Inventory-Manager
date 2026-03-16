@@ -48,7 +48,7 @@ export function CourierModal({ assignments, onClose }: CourierModalProps) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="relative bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl mx-4">
+      <div className="relative bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl mx-4">
         <div className="flex items-center justify-between p-6 border-b border-white/10 flex-shrink-0">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-primary/20">
@@ -75,7 +75,7 @@ export function CourierModal({ assignments, onClose }: CourierModalProps) {
               key={group.zip}
               className="border border-white/10 rounded-xl overflow-hidden"
             >
-              <div className="flex items-center justify-between px-4 py-3 bg-[hsl(260,18%,16%)]">
+              <div className="flex items-center justify-between px-4 py-3 bg-[hsl(285,18%,15%)]">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-primary" />
                   <span className="font-semibold text-white text-sm">

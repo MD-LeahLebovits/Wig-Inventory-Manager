@@ -80,7 +80,7 @@ function ContactPanel({ seller, onClose }: { seller: Seller; onClose: () => void
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
       <div
-        className="relative bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-2xl shadow-black/40 w-full max-w-sm p-6 z-10"
+        className="relative bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-2xl shadow-black/40 w-full max-w-sm p-6 z-10"
         onClick={e => e.stopPropagation()}
       >
         <button
@@ -214,13 +214,13 @@ export default function Sellers() {
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Search by name, phone, or email…"
-            className="w-full pl-11 pr-4 py-3 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 shadow-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
+            className="w-full pl-11 pr-4 py-3 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 shadow-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all"
           />
         </div>
         {hasAnyFilter && (
           <button
             onClick={() => setSearchQuery("")}
-            className="flex items-center gap-1.5 px-4 py-3 rounded-xl border border-white/10 bg-[hsl(260,18%,12%)] text-sm font-medium text-white/50 hover:text-red-400 hover:border-red-900/50 transition-all shadow-sm"
+            className="flex items-center gap-1.5 px-4 py-3 rounded-xl border border-white/10 bg-[hsl(285,18%,11%)] text-sm font-medium text-white/50 hover:text-red-400 hover:border-red-900/50 transition-all shadow-sm"
           >
             <X className="w-4 h-4" />
             Clear
@@ -236,7 +236,7 @@ export default function Sellers() {
         </p>
       )}
 
-      <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-xl shadow-black/40 overflow-hidden">
+      <div className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-xl shadow-black/40 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-white/5 border-b border-white/10 text-white/50 font-semibold uppercase tracking-wider text-xs">
@@ -342,7 +342,7 @@ export default function Sellers() {
             <label className="text-sm font-medium text-white/70">Seller Name</label>
             <input
               required
-              className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 focus:bg-[hsl(285,18%,17%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
               placeholder="e.g. Sarah Goldberg"
               value={formData.name}
               onChange={e => setFormData({ ...formData, name: e.target.value })}
@@ -352,7 +352,7 @@ export default function Sellers() {
             <label className="text-sm font-medium text-white/70">Phone / Contact</label>
             <input
               required
-              className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(260,18%,16%)] text-white/80 focus:bg-[hsl(260,18%,18%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 focus:bg-[hsl(285,18%,17%)] focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none"
               placeholder="e.g. (718) 555-0100"
               value={formData.contactInfo}
               onChange={e => setFormData({ ...formData, contactInfo: e.target.value })}

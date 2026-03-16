@@ -47,7 +47,7 @@ function AddToOrderModal({ group, onClose }: { group: StockGroup; onClose: () =>
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-2xl w-full max-w-sm mx-4"
+        className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-2xl w-full max-w-sm mx-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
@@ -83,7 +83,7 @@ function AddToOrderModal({ group, onClose }: { group: StockGroup; onClose: () =>
               min={1}
               value={qty}
               onChange={(e) => setQty(e.target.value)}
-              className="w-full bg-[hsl(260,18%,16%)] border border-white/10 rounded-xl px-3 py-2.5 text-white/80 text-sm focus:outline-none focus:border-primary text-center text-lg font-semibold"
+              className="w-full bg-[hsl(285,18%,15%)] border border-white/10 rounded-xl px-3 py-2.5 text-white/80 text-sm focus:outline-none focus:border-primary text-center text-lg font-semibold"
               autoFocus
             />
           </div>
@@ -140,7 +140,7 @@ function AssignmentsPanel({ name, size, color, onClose }: { name: string; size: 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-2xl w-full max-w-2xl mx-4 max-h-[80vh] flex flex-col"
+        className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-2xl w-full max-w-2xl mx-4 max-h-[80vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
@@ -212,7 +212,7 @@ function _DELETED_ReorderModal({ group, onClose }: { group: StockGroup; onClose:
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
         <div
-          className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-2xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col"
+          className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-2xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
@@ -316,7 +316,7 @@ function _DELETED_ReorderModal({ group, onClose }: { group: StockGroup; onClose:
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-2xl w-full max-w-lg mx-4 flex flex-col"
+        className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-2xl w-full max-w-lg mx-4 flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
@@ -353,7 +353,7 @@ function _DELETED_ReorderModal({ group, onClose }: { group: StockGroup; onClose:
                 min={1}
                 value={form.quantity}
                 onChange={(e) => update("quantity", e.target.value)}
-                className="w-full bg-[hsl(260,18%,16%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary"
+                className="w-full bg-[hsl(285,18%,15%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary"
               />
             </div>
             <div>
@@ -365,7 +365,7 @@ function _DELETED_ReorderModal({ group, onClose }: { group: StockGroup; onClose:
                 placeholder="e.g. 45.00"
                 value={form.unitCost}
                 onChange={(e) => update("unitCost", e.target.value)}
-                className="w-full bg-[hsl(260,18%,16%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary"
+                className="w-full bg-[hsl(285,18%,15%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary"
               />
             </div>
           </div>
@@ -376,7 +376,7 @@ function _DELETED_ReorderModal({ group, onClose }: { group: StockGroup; onClose:
               type="text"
               value={form.supplierName}
               onChange={(e) => update("supplierName", e.target.value)}
-              className="w-full bg-[hsl(260,18%,16%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary"
+              className="w-full bg-[hsl(285,18%,15%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary"
             />
           </div>
 
@@ -387,7 +387,7 @@ function _DELETED_ReorderModal({ group, onClose }: { group: StockGroup; onClose:
               placeholder="e.g. wechat: supplier123"
               value={form.supplierContact}
               onChange={(e) => update("supplierContact", e.target.value)}
-              className="w-full bg-[hsl(260,18%,16%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary"
+              className="w-full bg-[hsl(285,18%,15%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary"
             />
           </div>
 
@@ -417,7 +417,7 @@ function _DELETED_ReorderModal({ group, onClose }: { group: StockGroup; onClose:
               placeholder="Specific requirements, color match notes, urgency…"
               value={form.notes}
               onChange={(e) => update("notes", e.target.value)}
-              className="w-full bg-[hsl(260,18%,16%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary resize-none"
+              className="w-full bg-[hsl(285,18%,15%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm focus:outline-none focus:border-primary resize-none"
             />
           </div>
 
@@ -529,7 +529,7 @@ export default function Reorder() {
               className={`text-left rounded-2xl p-4 border transition-all duration-200 ring-2 ${
                 isActive
                   ? `${activeBg} border-white/20 ${activeRing}`
-                  : "bg-[hsl(260,18%,12%)] border-white/10 ring-transparent hover:border-white/20 hover:bg-white/5"
+                  : "bg-[hsl(285,18%,11%)] border-white/10 ring-transparent hover:border-white/20 hover:bg-white/5"
               }`}
             >
               <p className="text-xs text-white/40 font-medium uppercase tracking-wider">{label}</p>
@@ -548,7 +548,7 @@ export default function Reorder() {
             placeholder="Search wig name, color, size…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-[hsl(260,18%,12%)] border border-white/10 rounded-xl pl-9 pr-4 py-2.5 text-white/80 text-sm placeholder:text-white/30 focus:outline-none focus:border-primary"
+            className="w-full bg-[hsl(285,18%,11%)] border border-white/10 rounded-xl pl-9 pr-4 py-2.5 text-white/80 text-sm placeholder:text-white/30 focus:outline-none focus:border-primary"
           />
         </div>
         <div className="flex items-center gap-2">
@@ -560,7 +560,7 @@ export default function Reorder() {
             max={20}
             value={threshold}
             onChange={(e) => setThreshold(Math.max(1, parseInt(e.target.value) || 1))}
-            className="w-16 bg-[hsl(260,18%,12%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm text-center focus:outline-none focus:border-primary"
+            className="w-16 bg-[hsl(285,18%,11%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm text-center focus:outline-none focus:border-primary"
           />
         </div>
       </div>
@@ -573,7 +573,7 @@ export default function Reorder() {
       )}
 
       {!loading && !error && (
-        <div className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl overflow-hidden">
+        <div className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-white/10 bg-white/5">
