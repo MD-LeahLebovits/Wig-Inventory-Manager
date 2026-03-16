@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import {
-  Clock, Printer, Truck, CheckCircle, Search, X, Package, ChevronDown,
+  Clock, Printer, Truck, Search, X, Package, ChevronDown, Send,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -31,17 +31,10 @@ export default function PendingShipments() {
   const [addressType, setAddressType] = useState<Record<string, AddressType>>({});
 
   const queue = useMemo(() => {
-    const items = (allAssignments || []).filter(
-      (a) => a.status === "pending" || a.status === "assigned"
-    );
-    return [...items].sort((a, b) => {
-      if (a.status === "pending" && b.status !== "pending") return -1;
-      if (a.status !== "pending" && b.status === "pending") return 1;
-      return 0;
-    });
+    return (allAssignments || []).filter((a) => a.status === "pending");
   }, [allAssignments]);
 
-  const pendingCount = useMemo(() => queue.filter((a) => a.status === "pending").length, [queue]);
+  const pendingCount = queue.length;
 
   const filtered = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -53,20 +46,19 @@ export default function PendingShipments() {
     });
   }, [queue, searchQuery]);
 
-  const pendingFiltered = useMemo(() => filtered.filter((a) => a.status === "pending"), [filtered]);
-  const allPendingSelected = pendingFiltered.length > 0 && pendingFiltered.every((a) => selected.has(a.id));
+  const allSelected = filtered.length > 0 && filtered.every((a) => selected.has(a.id));
 
   function toggleAll() {
-    if (allPendingSelected) {
+    if (allSelected) {
       setSelected((prev) => {
         const next = new Set(prev);
-        pendingFiltered.forEach((a) => next.delete(a.id));
+        filtered.forEach((a) => next.delete(a.id));
         return next;
       });
     } else {
       setSelected((prev) => {
         const next = new Set(prev);
-        pendingFiltered.forEach((a) => next.add(a.id));
+        filtered.forEach((a) => next.add(a.id));
         return next;
       });
     }
@@ -119,8 +111,8 @@ export default function PendingShipments() {
   }
 
   const selectedAssignments = useMemo(
-    () => pendingFiltered.filter((a) => selected.has(a.id)),
-    [pendingFiltered, selected]
+    () => filtered.filter((a) => selected.has(a.id)),
+    [filtered, selected]
   );
 
   const hasSelected = selectedAssignments.length > 0;
@@ -137,7 +129,7 @@ export default function PendingShipments() {
             <div>
               <h1 className="text-2xl font-bold text-white">Pending Shipments</h1>
               <p className="text-sm text-white/50 mt-0.5">
-                {pendingCount} pending · {queue.length - pendingCount} dispatched
+                {pendingCount} shipment{pendingCount !== 1 ? "s" : ""} awaiting dispatch
               </p>
             </div>
           </div>
@@ -186,10 +178,10 @@ export default function PendingShipments() {
               <button
                 onClick={() => handleMarkDispatched(selectedAssignments.map((a) => a.id))}
                 disabled={updateStatus.isPending}
-                className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-emerald-900/40 text-emerald-300 hover:bg-emerald-900/60 border border-emerald-800/40 flex items-center gap-2 transition-colors disabled:opacity-50"
+                className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-2 transition-colors disabled:opacity-50 shadow-sm shadow-primary/20"
               >
-                <CheckCircle className="w-4 h-4" />
-                Mark All Dispatched
+                <Send className="w-4 h-4" />
+                Dispatch All ({selectedAssignments.length})
               </button>
             </div>
           </div>
@@ -216,9 +208,9 @@ export default function PendingShipments() {
                     <th className="px-4 py-3 text-left w-10">
                       <input
                         type="checkbox"
-                        checked={allPendingSelected}
+                        checked={allSelected}
                         onChange={toggleAll}
-                        disabled={pendingFiltered.length === 0}
+                        disabled={filtered.length === 0}
                         className="w-4 h-4 rounded accent-primary cursor-pointer disabled:opacity-30"
                       />
                     </th>
@@ -231,7 +223,6 @@ export default function PendingShipments() {
                 </thead>
                 <tbody className="divide-y divide-white/5">
                   {filtered.map((a) => {
-                    const isPending = a.status === "pending";
                     const addrType = addressType[a.id] ?? "work";
                     const addr = getAddress(a);
                     const isChecked = selected.has(a.id);
@@ -240,25 +231,18 @@ export default function PendingShipments() {
                       <tr
                         key={a.id}
                         className={`transition-colors ${
-                          isPending
-                            ? isChecked
-                              ? "bg-primary/5 hover:bg-primary/8"
-                              : "hover:bg-white/[0.02]"
-                            : "opacity-70 hover:opacity-90 hover:bg-white/[0.015]"
+                          isChecked
+                            ? "bg-primary/5 hover:bg-primary/8"
+                            : "hover:bg-white/[0.02]"
                         }`}
                       >
-                        {/* Checkbox — only for pending */}
                         <td className="px-4 py-3">
-                          {isPending ? (
-                            <input
-                              type="checkbox"
-                              checked={isChecked}
-                              onChange={() => toggleOne(a.id)}
-                              className="w-4 h-4 rounded accent-primary cursor-pointer"
-                            />
-                          ) : (
-                            <span className="w-4 h-4 block" />
-                          )}
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleOne(a.id)}
+                            className="w-4 h-4 rounded accent-primary cursor-pointer"
+                          />
                         </td>
 
                         <td className="px-4 py-3">
@@ -322,21 +306,14 @@ export default function PendingShipments() {
                               Label
                             </button>
 
-                            {isPending ? (
-                              <button
-                                onClick={() => handleMarkDispatched([a.id])}
-                                disabled={updateStatus.isPending}
-                                className="px-3 py-1.5 bg-emerald-900/30 text-emerald-300 border border-emerald-800/40 hover:bg-emerald-900/50 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
-                              >
-                                <CheckCircle className="w-3.5 h-3.5" />
-                                Dispatched
-                              </button>
-                            ) : (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-900/20 text-emerald-400 border border-emerald-800/30">
-                                <CheckCircle className="w-3.5 h-3.5" />
-                                Dispatched
-                              </span>
-                            )}
+                            <button
+                              onClick={() => handleMarkDispatched([a.id])}
+                              disabled={updateStatus.isPending}
+                              className="px-3 py-1.5 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 shadow-sm shadow-primary/20"
+                            >
+                              <Send className="w-3.5 h-3.5" />
+                              Dispatch
+                            </button>
                           </div>
                         </td>
                       </tr>
