@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import {
-  Clock, Printer, Truck, Search, X, Package, ChevronDown, Send,
+  Clock, Printer, Truck, Search, X, Package, ChevronDown, Send, Car,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -13,10 +13,137 @@ import {
 import { Layout } from "@/components/Layout";
 import { ShippingLabelModal } from "@/components/ShippingLabelModal";
 import { CourierModal } from "@/components/CourierModal";
+import { UberBookingModal } from "@/components/UberBookingModal";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/utils";
 
 type AddressType = "work" | "home";
+
+function SplitDispatchButton({
+  onDispatch,
+  onUber,
+  disabled,
+  label = "Dispatch",
+  count,
+}: {
+  onDispatch: () => void;
+  onUber: () => void;
+  disabled?: boolean;
+  label?: string;
+  count?: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handler(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  return (
+    <div ref={ref} className="relative flex items-stretch">
+      <button
+        onClick={onDispatch}
+        disabled={disabled}
+        className="pl-3 pr-2.5 py-1.5 rounded-l-lg text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-2 transition-colors disabled:opacity-50 shadow-sm shadow-primary/20 border-r border-primary-foreground/20"
+      >
+        <Send className="w-4 h-4" />
+        {label}{count !== undefined ? ` (${count})` : ""}
+      </button>
+      <button
+        onClick={() => setOpen(!open)}
+        disabled={disabled}
+        className="px-2 py-1.5 rounded-r-lg text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 shadow-sm shadow-primary/20"
+        aria-label="More dispatch options"
+      >
+        <ChevronDown className="w-4 h-4" />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full mt-1.5 z-50 min-w-[180px] bg-[hsl(285,18%,13%)] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
+          <button
+            onClick={() => { setOpen(false); onDispatch(); }}
+            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+          >
+            <Send className="w-3.5 h-3.5 text-primary" />
+            {label}{count !== undefined ? ` (${count})` : ""}
+          </button>
+          <div className="border-t border-white/8" />
+          <button
+            onClick={() => { setOpen(false); onUber(); }}
+            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+          >
+            <Car className="w-3.5 h-3.5 text-black bg-white rounded-sm p-0.5" />
+            Book Uber
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SmallSplitDispatchButton({
+  onDispatch,
+  onUber,
+  disabled,
+}: {
+  onDispatch: () => void;
+  onUber: () => void;
+  disabled?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handler(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  return (
+    <div ref={ref} className="relative flex items-stretch">
+      <button
+        onClick={onDispatch}
+        disabled={disabled}
+        className="pl-2.5 pr-2 py-1.5 rounded-l-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-1.5 transition-colors disabled:opacity-50 shadow-sm shadow-primary/20 border-r border-primary-foreground/20"
+      >
+        <Send className="w-3.5 h-3.5" />
+        Dispatch
+      </button>
+      <button
+        onClick={() => setOpen(!open)}
+        disabled={disabled}
+        className="px-1.5 py-1.5 rounded-r-lg text-xs bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 shadow-sm shadow-primary/20"
+        aria-label="More dispatch options"
+      >
+        <ChevronDown className="w-3.5 h-3.5" />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full mt-1.5 z-50 min-w-[170px] bg-[hsl(285,18%,13%)] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
+          <button
+            onClick={() => { setOpen(false); onDispatch(); }}
+            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+          >
+            <Send className="w-3.5 h-3.5 text-primary" />
+            Dispatch
+          </button>
+          <div className="border-t border-white/8" />
+          <button
+            onClick={() => { setOpen(false); onUber(); }}
+            className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+          >
+            <Car className="w-3.5 h-3.5 text-black bg-white rounded-sm p-0.5" />
+            Book Uber
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function PendingShipments() {
   const queryClient = useQueryClient();
@@ -29,6 +156,7 @@ export default function PendingShipments() {
   const [labelTarget, setLabelTarget] = useState<Assignment | null>(null);
   const [showCourier, setShowCourier] = useState(false);
   const [addressType, setAddressType] = useState<Record<string, AddressType>>({});
+  const [uberAssignments, setUberAssignments] = useState<Assignment[] | null>(null);
 
   const queue = useMemo(() => {
     return (allAssignments || []).filter((a) => a.status === "pending");
@@ -110,6 +238,11 @@ export default function PendingShipments() {
     });
   }
 
+  function handleUberDispatched(ids: string[]) {
+    setUberAssignments(null);
+    handleMarkDispatched(ids);
+  }
+
   const selectedAssignments = useMemo(
     () => filtered.filter((a) => selected.has(a.id)),
     [filtered, selected]
@@ -175,14 +308,13 @@ export default function PendingShipments() {
                 <Truck className="w-4 h-4" />
                 Group for Courier
               </button>
-              <button
-                onClick={() => handleMarkDispatched(selectedAssignments.map((a) => a.id))}
+              <SplitDispatchButton
+                onDispatch={() => handleMarkDispatched(selectedAssignments.map((a) => a.id))}
+                onUber={() => setUberAssignments(selectedAssignments)}
                 disabled={updateStatus.isPending}
-                className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 flex items-center gap-2 transition-colors disabled:opacity-50 shadow-sm shadow-primary/20"
-              >
-                <Send className="w-4 h-4" />
-                Dispatch All ({selectedAssignments.length})
-              </button>
+                label="Dispatch All"
+                count={selectedAssignments.length}
+              />
             </div>
           </div>
         )}
@@ -306,14 +438,11 @@ export default function PendingShipments() {
                               Label
                             </button>
 
-                            <button
-                              onClick={() => handleMarkDispatched([a.id])}
+                            <SmallSplitDispatchButton
+                              onDispatch={() => handleMarkDispatched([a.id])}
+                              onUber={() => setUberAssignments([a])}
                               disabled={updateStatus.isPending}
-                              className="px-3 py-1.5 bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50 shadow-sm shadow-primary/20"
-                            >
-                              <Send className="w-3.5 h-3.5" />
-                              Dispatch
-                            </button>
+                            />
                           </div>
                         </td>
                       </tr>
@@ -337,6 +466,14 @@ export default function PendingShipments() {
         <CourierModal
           assignments={selectedAssignments}
           onClose={() => setShowCourier(false)}
+        />
+      )}
+
+      {uberAssignments && (
+        <UberBookingModal
+          assignments={uberAssignments}
+          onClose={() => setUberAssignments(null)}
+          onDispatched={handleUberDispatched}
         />
       )}
     </Layout>
