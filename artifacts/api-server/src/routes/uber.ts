@@ -12,11 +12,12 @@ const PICKUP_ADDRESS = "1234 Beauty Blvd, Los Angeles, CA 90001";
 const PICKUP_PHONE   = "+15550000000";
 
 function isConfigured() {
-  return !!(
-    process.env.UBER_CLIENT_ID &&
-    process.env.UBER_CLIENT_SECRET &&
-    process.env.UBER_CUSTOMER_ID
-  );
+  return !!(process.env.UBER_CLIENT_ID && process.env.UBER_CLIENT_SECRET);
+}
+
+function getCustomerId() {
+  // UBER_CUSTOMER_ID is optional — falls back to the Application ID
+  return process.env.UBER_CUSTOMER_ID ?? process.env.UBER_CLIENT_ID!;
 }
 
 async function getToken(): Promise<string> {
@@ -42,7 +43,7 @@ router.post("/quote", async (req, res) => {
   if (!dropoffAddress) return res.status(400).json({ error: "dropoffAddress required" });
   try {
     const token = await getToken();
-    const cid   = process.env.UBER_CUSTOMER_ID!;
+    const cid   = getCustomerId();
     const r = await fetch(`https://api.uber.com/v1/customers/${cid}/delivery_quotes`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -72,7 +73,7 @@ router.post("/book", async (req, res) => {
   const { assignmentIds, dropoffAddress, dropoffName, dropoffPhone, items, quoteId } = parsed.data;
   try {
     const token = await getToken();
-    const cid   = process.env.UBER_CUSTOMER_ID!;
+    const cid   = getCustomerId();
     const r = await fetch(`https://api.uber.com/v1/customers/${cid}/deliveries`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
