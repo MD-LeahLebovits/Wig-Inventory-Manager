@@ -12,7 +12,7 @@ interface Message {
 
 const INTRO: Message = {
   role: "assistant",
-  content: "Hi, I'm Lumi — your natureal Paris inventory assistant.\n\nAsk me anything about your stock, sellers, pending shipments, or what's in transit. I always check your live data before answering.",
+  content: "Hi, I'm Lacey — your natureal Paris inventory assistant.\n\nAsk me anything about your stock, sellers, pending shipments, or what's in transit. I always check your live data before answering.",
 };
 
 const SUGGESTIONS = [
@@ -144,7 +144,7 @@ export function ChatBot({ open, onClose }: { open: boolean; onClose: () => void 
           <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[hsl(285,20%,8%)]" />
         </div>
         <div className="flex-1">
-          <p className="text-sm font-bold text-white tracking-wide">Lumi</p>
+          <p className="text-sm font-bold text-white tracking-wide">Lacey</p>
           <p className="text-[11px] text-white/40">natureal Paris · Inventory AI</p>
         </div>
         <div className="flex items-center gap-1">
@@ -231,7 +231,7 @@ export function ChatBot({ open, onClose }: { open: boolean; onClose: () => void 
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKey}
-            placeholder="Ask Lumi anything…"
+            placeholder="Ask Lacey anything…"
             disabled={loading}
             className="flex-1 bg-transparent text-sm text-white placeholder:text-white/30 outline-none disabled:opacity-50"
           />

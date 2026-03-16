@@ -88,9 +88,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
 
-        {/* Bottom section: Lumi + Sign Out */}
+        {/* Bottom section: Lacey + Sign Out */}
         <div className="p-4 border-t border-white/5 space-y-1">
-          {/* Ask Lumi button */}
+          {/* Ask Lacey button */}
           <button
             onClick={() => setChatOpen((v) => !v)}
             className={cn(
@@ -106,7 +106,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             )}>
               <Sparkles className="w-4 h-4" />
             </div>
-            <span className="flex-1 text-left">Ask Lumi</span>
+            <span className="flex-1 text-left">Ask Lacey</span>
             {chatOpen && (
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
             )}
@@ -144,7 +144,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </main>
 
-      {/* Lumi chat panel */}
+      {/* Lacey chat panel */}
       <ChatBot open={chatOpen} onClose={() => setChatOpen(false)} />
     </div>
   );
