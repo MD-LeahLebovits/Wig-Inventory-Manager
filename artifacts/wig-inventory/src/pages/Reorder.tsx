@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import {
-  ShoppingCart, AlertTriangle, ChevronDown, ChevronUp,
-  Package, Users, Printer, X, RefreshCw, Search, SlidersHorizontal
+  ShoppingCart, AlertTriangle, Package, Users, Printer, X, RefreshCw, Search, SlidersHorizontal
 } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -383,7 +382,7 @@ export default function Reorder() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [threshold, setThreshold] = useState(3);
-  const [showLowOnly, setShowLowOnly] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<"all" | "low" | "out" | "healthy">("all");
   const [search, setSearch] = useState("");
   const [assignmentPanel, setAssignmentPanel] = useState<StockGroup | null>(null);
   const [reorderModal, setReorderModal] = useState<StockGroup | null>(null);
@@ -403,17 +402,20 @@ export default function Reorder() {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
+  const lowCount = groups.filter((g) => g.isLow).length;
+  const outOfStock = groups.filter((g) => g.available === 0).length;
+  const healthyCount = groups.filter((g) => !g.isLow).length;
+
   const filtered = groups.filter((g) => {
-    if (showLowOnly && !g.isLow) return false;
+    if (activeFilter === "out" && g.available !== 0) return false;
+    if (activeFilter === "low" && (g.available === 0 || !g.isLow)) return false;
+    if (activeFilter === "healthy" && g.isLow) return false;
     if (search) {
       const q = search.toLowerCase();
       return g.name.toLowerCase().includes(q) || g.color.toLowerCase().includes(q) || g.size.toLowerCase().includes(q);
     }
     return true;
   });
-
-  const lowCount = groups.filter((g) => g.isLow).length;
-  const outOfStock = groups.filter((g) => g.available === 0).length;
 
   return (
     <div className="space-y-6">
@@ -444,16 +446,28 @@ export default function Reorder() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
-          { label: "Total SKUs", value: groups.length, color: "text-white/90", icon: Package },
-          { label: "Low Stock", value: lowCount, color: "text-orange-400", icon: AlertTriangle },
-          { label: "Out of Stock", value: outOfStock, color: "text-red-400", icon: AlertTriangle },
-          { label: "Healthy", value: groups.length - lowCount, color: "text-emerald-400", icon: Package },
-        ].map(({ label, value, color, icon: Icon }) => (
-          <div key={label} className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl p-4">
-            <p className="text-xs text-white/40 font-medium uppercase tracking-wider">{label}</p>
-            <p className={`text-3xl font-bold mt-1 ${color}`}>{value}</p>
-          </div>
-        ))}
+          { key: "all" as const, label: "Total SKUs", value: groups.length, valueColor: "text-white/90", activeRing: "ring-white/20", activeBg: "bg-white/10" },
+          { key: "low" as const, label: "Low Stock", value: lowCount, valueColor: "text-orange-400", activeRing: "ring-orange-500/40", activeBg: "bg-orange-500/10" },
+          { key: "out" as const, label: "Out of Stock", value: outOfStock, valueColor: "text-red-400", activeRing: "ring-red-500/40", activeBg: "bg-red-500/10" },
+          { key: "healthy" as const, label: "Healthy", value: healthyCount, valueColor: "text-emerald-400", activeRing: "ring-emerald-500/40", activeBg: "bg-emerald-500/10" },
+        ].map(({ key, label, value, valueColor, activeRing, activeBg }) => {
+          const isActive = activeFilter === key;
+          return (
+            <button
+              key={key}
+              onClick={() => setActiveFilter(isActive ? "all" : key)}
+              className={`text-left rounded-2xl p-4 border transition-all duration-200 ring-2 ${
+                isActive
+                  ? `${activeBg} border-white/20 ${activeRing}`
+                  : "bg-[hsl(260,18%,12%)] border-white/10 ring-transparent hover:border-white/20 hover:bg-white/5"
+              }`}
+            >
+              <p className="text-xs text-white/40 font-medium uppercase tracking-wider">{label}</p>
+              <p className={`text-3xl font-bold mt-1 ${valueColor}`}>{value}</p>
+              {isActive && key !== "all" && <p className="text-[10px] text-white/30 mt-1">Click to clear filter</p>}
+            </button>
+          );
+        })}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -479,17 +493,6 @@ export default function Reorder() {
             className="w-16 bg-[hsl(260,18%,12%)] border border-white/10 rounded-xl px-3 py-2 text-white/80 text-sm text-center focus:outline-none focus:border-primary"
           />
         </div>
-        <button
-          onClick={() => setShowLowOnly((v) => !v)}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border transition-colors ${
-            showLowOnly
-              ? "bg-orange-500/20 text-orange-300 border-orange-500/30"
-              : "bg-white/5 text-white/60 border-white/10 hover:bg-white/10"
-          }`}
-        >
-          <AlertTriangle className="w-4 h-4" />
-          {showLowOnly ? "Low Stock Only" : "Show All"}
-        </button>
       </div>
 
       {loading && (
