@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
 import {
-  ShoppingCart, AlertTriangle, Package, Users, Printer, X, RefreshCw, Search, SlidersHorizontal
+  ShoppingCart, AlertTriangle, Package, Users, X, RefreshCw, Search, SlidersHorizontal, Check
 } from "lucide-react";
+import { useOrder } from "@/context/OrderContext";
+import { Layout } from "@/components/Layout";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -31,13 +33,77 @@ interface StockAssignment {
   } | null;
 }
 
-interface ReorderForm {
-  quantity: string;
-  unitCost: string;
-  supplierName: string;
-  supplierContact: string;
-  shippingMethod: "air" | "sea";
-  notes: string;
+function AddToOrderModal({ group, onClose }: { group: StockGroup; onClose: () => void }) {
+  const { addItem, isInOrder } = useOrder();
+  const alreadyIn = isInOrder(group.name, group.size, group.color);
+  const defaultQty = String(Math.max(group.threshold - group.available + 5, 5));
+  const [qty, setQty] = useState(alreadyIn ? defaultQty : defaultQty);
+
+  function handleAdd() {
+    addItem({ name: group.name, size: group.size, color: group.color, quantity: qty });
+    onClose();
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
+      <div
+        className="bg-[hsl(260,18%,12%)] border border-white/10 rounded-2xl shadow-2xl w-full max-w-sm mx-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
+          <div>
+            <h3 className="font-display text-lg text-white/90">{group.name}</h3>
+            <p className="text-sm text-white/50">{group.color} · Size {group.size}</p>
+          </div>
+          <button onClick={onClose} className="p-2 rounded-lg text-white/40 hover:text-white/80 hover:bg-white/10 transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="p-6 space-y-4">
+          <div className="grid grid-cols-3 gap-3 bg-white/5 rounded-xl p-3 border border-white/5 text-center">
+            <div>
+              <p className="text-xl font-bold text-white/90">{group.total}</p>
+              <p className="text-xs text-white/40 mt-0.5">Total</p>
+            </div>
+            <div>
+              <p className="text-xl font-bold text-orange-400">{group.available}</p>
+              <p className="text-xs text-white/40 mt-0.5">Available</p>
+            </div>
+            <div>
+              <p className="text-xl font-bold text-violet-400">{group.assigned}</p>
+              <p className="text-xs text-white/40 mt-0.5">Assigned</p>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-white/50 mb-1.5">Quantity to Order</label>
+            <input
+              type="number"
+              min={1}
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+              className="w-full bg-[hsl(260,18%,16%)] border border-white/10 rounded-xl px-3 py-2.5 text-white/80 text-sm focus:outline-none focus:border-primary text-center text-lg font-semibold"
+              autoFocus
+            />
+          </div>
+        </div>
+
+        <div className="px-6 py-4 border-t border-white/10 flex gap-3">
+          <button onClick={onClose} className="px-4 py-2 rounded-xl bg-white/10 text-white/60 text-sm hover:bg-white/15 transition-colors">
+            Cancel
+          </button>
+          <button
+            onClick={handleAdd}
+            className="flex-1 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+          >
+            <ShoppingCart className="w-4 h-4" />
+            {alreadyIn ? "Update Order" : "Add to Order"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function StockBar({ available, total }: { available: number; total: number }) {
@@ -118,14 +184,15 @@ function AssignmentsPanel({ name, size, color, onClose }: { name: string; size: 
   );
 }
 
-function ReorderModal({ group, onClose }: { group: StockGroup; onClose: () => void }) {
+/* eslint-disable @typescript-eslint/no-unused-vars */
+function _DELETED_ReorderModal({ group, onClose }: { group: StockGroup; onClose: () => void }) {
   const [step, setStep] = useState<"form" | "preview">("form");
-  const [form, setForm] = useState<ReorderForm>({
+  const [form, setForm] = useState({
     quantity: String(Math.max(group.threshold - group.available + 5, 5)),
     unitCost: "",
     supplierName: "China Wig Supplier",
     supplierContact: "",
-    shippingMethod: "air",
+    shippingMethod: "air" as "air" | "sea",
     notes: "",
   });
 
@@ -386,7 +453,8 @@ export default function Reorder() {
   const [activeFilter, setActiveFilter] = useState<"all" | "low" | "out" | "healthy">("all");
   const [search, setSearch] = useState("");
   const [assignmentPanel, setAssignmentPanel] = useState<StockGroup | null>(null);
-  const [reorderModal, setReorderModal] = useState<StockGroup | null>(null);
+  const [addTarget, setAddTarget] = useState<StockGroup | null>(null);
+  const { isInOrder } = useOrder();
 
   const fetchData = useCallback(() => {
     setLoading(true);
@@ -419,6 +487,7 @@ export default function Reorder() {
   });
 
   return (
+    <Layout>
     <div className="space-y-6">
       {assignmentPanel && (
         <AssignmentsPanel
@@ -428,8 +497,8 @@ export default function Reorder() {
           onClose={() => setAssignmentPanel(null)}
         />
       )}
-      {reorderModal && (
-        <ReorderModal group={reorderModal} onClose={() => setReorderModal(null)} />
+      {addTarget && (
+        <AddToOrderModal group={addTarget} onClose={() => setAddTarget(null)} />
       )}
 
       <div className="flex items-start justify-between">
@@ -522,7 +591,7 @@ export default function Reorder() {
               {filtered.length === 0 && (
                 <tr>
                   <td colSpan={8} className="px-6 py-16 text-center text-white/30">
-                    {showLowOnly ? "No low-stock items found." : "No wigs found."}
+                    {activeFilter !== "all" ? `No ${activeFilter === "out" ? "out-of-stock" : activeFilter} items found.` : "No wigs found."}
                   </td>
                 </tr>
               )}
@@ -569,11 +638,17 @@ export default function Reorder() {
                           </button>
                         )}
                         <button
-                          onClick={() => setReorderModal(g)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20 text-xs font-medium hover:bg-primary/20 transition-colors"
+                          onClick={() => setAddTarget(g)}
+                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                            isInOrder(g.name, g.size, g.color)
+                              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/25 hover:bg-emerald-500/25"
+                              : "bg-primary/10 text-primary border-primary/20 hover:bg-primary/20"
+                          }`}
                         >
-                          <ShoppingCart className="w-3.5 h-3.5" />
-                          Reorder
+                          {isInOrder(g.name, g.size, g.color)
+                            ? <><Check className="w-3.5 h-3.5" /> In Order</>
+                            : <><ShoppingCart className="w-3.5 h-3.5" /> Add to Order</>
+                          }
                         </button>
                       </div>
                     </td>
@@ -590,5 +665,6 @@ export default function Reorder() {
         </div>
       )}
     </div>
+    </Layout>
   );
 }

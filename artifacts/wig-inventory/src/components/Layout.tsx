@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Package, Users, Tag, ScanLine, ShoppingCart, LogOut, Bell } from "lucide-react";
+import { LayoutDashboard, Package, Users, Tag, ScanLine, ShoppingCart, RotateCcw, LogOut, Bell } from "lucide-react";
+import { useOrder } from "@/context/OrderContext";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -9,11 +10,13 @@ const NAV_ITEMS = [
   { href: "/sellers", label: "Sellers", icon: Users },
   { href: "/assignments", label: "Assignments", icon: Tag },
   { href: "/scan", label: "Scan Wig", icon: ScanLine },
-  { href: "/reorder", label: "Reorder", icon: ShoppingCart },
+  { href: "/reorder", label: "Reorder Center", icon: RotateCcw },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const { items } = useOrder();
+  const orderCount = items.reduce((s, i) => s + (parseInt(i.quantity) || 0), 0);
 
   return (
     <div className="flex h-screen w-full bg-background overflow-hidden">
@@ -43,6 +46,26 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
+
+          <div className="mt-2 pt-2 border-t border-white/5">
+            <Link
+              href="/order"
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group",
+                location === "/order"
+                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                  : "text-white/60 hover:bg-white/5 hover:text-white"
+              )}
+            >
+              <ShoppingCart className={cn("w-5 h-5", location === "/order" ? "text-primary-foreground" : "text-white/40 group-hover:text-primary")} />
+              <span className="flex-1">My Order</span>
+              {orderCount > 0 && (
+                <span className="ml-auto bg-primary text-primary-foreground text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
+                  {orderCount}
+                </span>
+              )}
+            </Link>
+          </div>
         </nav>
 
         <div className="p-4 border-t border-white/5">
@@ -57,7 +80,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 flex flex-col min-w-0 bg-[hsl(260,20%,8%)]">
         <header className="h-16 flex-shrink-0 bg-[hsl(260,18%,10%)]/90 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-8 z-10">
           <h2 className="font-display font-semibold text-xl text-white/90">
-            {NAV_ITEMS.find(i => i.href === location)?.label || "Dashboard"}
+            {location === "/order" ? "My Order" : location === "/reorder" ? "Reorder Center" : NAV_ITEMS.find(i => i.href === location)?.label || "Dashboard"}
           </h2>
           <div className="flex items-center gap-4">
             <button className="p-2 text-white/40 hover:text-white/80 hover:bg-white/10 rounded-full transition-colors relative">
