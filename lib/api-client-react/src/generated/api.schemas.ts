@@ -41,6 +41,10 @@ export interface Seller {
   id: number;
   name: string;
   contactInfo: string;
+  phone?: string | null;
+  email?: string | null;
+  workAddress?: string | null;
+  homeAddress?: string | null;
   createdAt: string;
 }
 

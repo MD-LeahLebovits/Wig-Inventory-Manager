@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { Tag, Plus, CheckCircle, RotateCcw, Trash2, Loader2, Search, SlidersHorizontal, X } from "lucide-react";
+import { Tag, Plus, CheckCircle, RotateCcw, Trash2, Loader2, Search, SlidersHorizontal, X, Printer } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { 
   useGetAssignments, 
@@ -10,13 +10,15 @@ import {
   useGetSellers,
   getGetAssignmentsQueryKey,
   getGetWigsQueryKey,
-  getGetDashboardStatsQueryKey
+  getGetDashboardStatsQueryKey,
+  type Assignment,
 } from "@workspace/api-client-react";
 import { formatDate } from "@/lib/utils";
 import { Layout } from "@/components/Layout";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/hooks/use-toast";
+import { ShippingLabelModal } from "@/components/ShippingLabelModal";
 
 const EMPTY_FILTERS = { status: "", color: "", size: "", seller: "", wigType: "" };
 
@@ -37,6 +39,7 @@ export default function Assignments() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [formData, setFormData] = useState({ wigId: "", sellerId: "" });
+  const [labelTarget, setLabelTarget] = useState<Assignment | null>(null);
 
   const availableWigs = wigs?.filter(w => w.status === 'available') || [];
 
@@ -338,8 +341,16 @@ export default function Assignments() {
                           </>
                         )}
                         <button
+                          onClick={() => setLabelTarget(assignment)}
+                          className="px-3 py-1.5 bg-amber-900/30 text-amber-300 border border-amber-800/40 hover:bg-amber-900/50 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                          title="Print shipping label"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          Ship
+                        </button>
+                        <button
                           onClick={() => handleDelete(assignment.id)}
-                          className="p-1.5 text-white/40 hover:text-red-400 hover:bg-white/5 rounded-md transition-colors ml-2"
+                          className="p-1.5 text-white/40 hover:text-red-400 hover:bg-white/5 rounded-md transition-colors ml-1"
                           title="Delete assignment"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -424,6 +435,13 @@ export default function Assignments() {
           </div>
         </form>
       </Modal>
+
+      {labelTarget && (
+        <ShippingLabelModal
+          assignment={labelTarget}
+          onClose={() => setLabelTarget(null)}
+        />
+      )}
     </Layout>
   );
 }

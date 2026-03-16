@@ -30,7 +30,16 @@ function mapSeller(s: any) {
   if (!s) return undefined;
   const name = [s.first_name, s.last_name].filter(Boolean).join(" ");
   const contactInfo = [s.phone_1, s.phone_2, s.email].filter(Boolean).join(" | ");
-  return { id: s.id, name, contactInfo, createdAt: s.created_at };
+  return {
+    id: s.id,
+    name,
+    contactInfo,
+    phone: s.phone_1 ?? s.phone_2 ?? null,
+    email: s.email ?? null,
+    workAddress: s.work_address ?? null,
+    homeAddress: s.home_address ?? null,
+    createdAt: s.created_at,
+  };
 }
 
 function mapAssignment(a: any) {
