@@ -528,7 +528,7 @@ export default function Dispatched() {
                             {a.seller.workAddress}
                           </p>
                         )}
-                        <p className="text-xs text-white/30 mt-0.5">Dispatched {formatDate(a.assignedAt)}</p>
+                        <p className="text-xs text-white/30 mt-0.5">Dispatched {formatDate(a.updatedAt ?? a.assignedAt)}</p>
                       </div>
 
                       {/* Actions */}
