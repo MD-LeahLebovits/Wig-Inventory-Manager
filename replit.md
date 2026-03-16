@@ -21,10 +21,21 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 **Wig Wholesale Inventory Management App** — A full-stack app for managing wig wholesale inventory.
 
 ### Features
-- **Dashboard**: Summary stats (total wigs, available/assigned/sold/returned, sellers, revenue, cost, profit) with charts
-- **Inventory**: Add wigs with style/color/size/cost price/selling price; view and delete wigs
-- **Sellers**: Add sellers with name/contact info; view and delete sellers
-- **Assignments**: Assign available wigs to sellers; mark as sold or returned; delete assignments
+- **Dashboard**: Summary stats (total wigs, available/assigned/sold/returned, sellers, revenue, cost, profit) with charts (purple/brown palette)
+- **Inventory**: Add wigs; search/filter by style, color, size, status; view and delete
+- **Sellers**: Add sellers; search by name/phone/email; view and delete
+- **Assignments**: Assign available wigs to sellers; mark as sold or returned; delete. Filters by status/color/size/seller
+- **Pending Shipments**: New workflow page for assignments in "pending" status. Features: checkboxes for bulk ops, print shipping label per row, mark as dispatched (→ "assigned"), address toggle (work/home), bulk "Group for Courier" modal that groups selected sellers by ZIP code
+- **Courier Modal**: Groups pending shipments by ZIP code from seller addresses, shows stop list per area, phone-call link per seller, print dispatch sheet
+- **Barcode Scan**: Scan wig barcodes
+- **Reorder Center**: Manage reorders
+- **My Order**: Purchase order flow
+
+### Assignment Status Flow
+- New assignments default to **"pending"** in the DB
+- Legacy "active" DB status maps to **"assigned"** in the API
+- API update accepts: `pending` → `assigned` → `sold` / `returned`
+- Pending Shipments page handles the pending → assigned transition ("Dispatched" button)
 
 ### Artifact
 - Frontend: `artifacts/wig-inventory` (React + Vite at `/`)

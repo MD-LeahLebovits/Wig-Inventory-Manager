@@ -8,6 +8,7 @@ import Dashboard from "@/pages/Dashboard";
 import Inventory from "@/pages/Inventory";
 import Sellers from "@/pages/Sellers";
 import Assignments from "@/pages/Assignments";
+import PendingShipments from "@/pages/PendingShipments";
 import Scan from "@/pages/Scan";
 import Reorder from "@/pages/Reorder";
 import Order from "@/pages/Order";
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/inventory" component={Inventory} />
       <Route path="/sellers" component={Sellers} />
       <Route path="/assignments" component={Assignments} />
+      <Route path="/pending" component={PendingShipments} />
       <Route path="/scan" component={Scan} />
       <Route path="/reorder" component={Reorder} />
       <Route path="/order" component={Order} />

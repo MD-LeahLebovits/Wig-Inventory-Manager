@@ -9,9 +9,10 @@ export function StatusBadge({ status }: StatusBadgeProps) {
   
   const variants: Record<string, string> = {
     available: "bg-[hsl(260,18%,14%)] text-primary border-primary/20",
-    assigned: "bg-emerald-900/40 text-emerald-300 border-emerald-800/50",
-    sold: "bg-teal-900/40 text-teal-300 border-teal-800/50",
-    returned: "bg-amber-900/40 text-amber-300 border-amber-800/50",
+    pending:   "bg-orange-900/40 text-orange-300 border-orange-800/50",
+    assigned:  "bg-emerald-900/40 text-emerald-300 border-emerald-800/50",
+    sold:      "bg-teal-900/40 text-teal-300 border-teal-800/50",
+    returned:  "bg-amber-900/40 text-amber-300 border-amber-800/50",
   };
 
   const currentVariant = variants[normalized] || "bg-white/5 text-white/70 border-white/10";

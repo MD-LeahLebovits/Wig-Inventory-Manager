@@ -19,12 +19,14 @@ export const WigStatus = {
 } as const;
 
 export interface Wig {
-  id: number;
+  id: string;
+  name: string;
   style: string;
   color: string;
   size: string;
-  costPrice: number;
-  sellingPrice: number;
+  barcode?: string | null;
+  costPrice?: number | null;
+  sellingPrice?: number | null;
   status: WigStatus;
   createdAt: string;
 }
@@ -38,9 +40,11 @@ export interface CreateWigInput {
 }
 
 export interface Seller {
-  id: number;
+  id: string;
   name: string;
-  contactInfo: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  contactInfo?: string | null;
   phone?: string | null;
   email?: string | null;
   workAddress?: string | null;
@@ -57,31 +61,34 @@ export type AssignmentStatus =
   (typeof AssignmentStatus)[keyof typeof AssignmentStatus];
 
 export const AssignmentStatus = {
+  pending: "pending",
   assigned: "assigned",
   sold: "sold",
   returned: "returned",
 } as const;
 
 export interface Assignment {
-  id: number;
-  wigId: number;
-  sellerId: number;
+  id: string;
+  wigId: string;
+  sellerId: string;
   status: AssignmentStatus;
-  assignedAt: string;
-  updatedAt: string;
+  assignedAt?: string | null;
+  updatedAt?: string | null;
   wig?: Wig;
   seller?: Seller;
 }
 
 export interface CreateAssignmentInput {
-  wigId: number;
-  sellerId: number;
+  wigId: string;
+  sellerId: string;
 }
 
 export type UpdateAssignmentStatusInputStatus =
   (typeof UpdateAssignmentStatusInputStatus)[keyof typeof UpdateAssignmentStatusInputStatus];
 
 export const UpdateAssignmentStatusInputStatus = {
+  pending: "pending",
+  assigned: "assigned",
   sold: "sold",
   returned: "returned",
 } as const;
@@ -100,4 +107,6 @@ export interface DashboardStats {
   totalRevenue: number;
   totalCost: number;
   totalProfit: number;
+  recentAssignments: Assignment[];
+  topSellers: Seller[];
 }

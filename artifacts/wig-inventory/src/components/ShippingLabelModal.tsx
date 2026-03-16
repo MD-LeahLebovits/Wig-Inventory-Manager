@@ -5,11 +5,14 @@ interface ShippingLabelProps {
   assignment: {
     id: string;
     wig?: {
+      name?: string;
       style?: string;
       color?: string;
       size?: string;
     };
     seller?: {
+      firstName?: string;
+      lastName?: string;
       name?: string;
       phone?: string | null;
       email?: string | null;
@@ -95,7 +98,7 @@ export function ShippingLabelModal({ assignment, onClose }: ShippingLabelProps) 
             </div>
             <div>
               <h2 className="font-semibold text-white">UPS Shipping Label</h2>
-              <p className="text-xs text-white/40 mt-0.5">Preview &amp; print for {seller?.name ?? "seller"}</p>
+              <p className="text-xs text-white/40 mt-0.5">Preview &amp; print for {seller?.name || "seller"}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 rounded-xl text-white/40 hover:text-white hover:bg-white/5 transition-colors">
@@ -167,7 +170,7 @@ export function ShippingLabelModal({ assignment, onClose }: ShippingLabelProps) 
               {/* TO */}
               <div style={{ border: "2px solid #000", padding: "8px", marginBottom: "6px", borderRadius: "2px", background: "#f9f9f9" }}>
                 <div style={{ fontSize: "8px", fontWeight: "bold", textTransform: "uppercase", color: "#666", marginBottom: "3px" }}>SHIP TO</div>
-                <div style={{ fontWeight: 900, fontSize: "16px", lineHeight: "1.2" }}>{seller?.name}</div>
+                <div style={{ fontWeight: 900, fontSize: "16px", lineHeight: "1.2" }}>{seller?.name || ""}</div>
                 {seller?.phone && <div style={{ fontSize: "10px", color: "#444", marginTop: "2px" }}>{seller.phone}</div>}
                 <div style={{ fontWeight: "bold", fontSize: "12px", lineHeight: "1.6", marginTop: "4px", whiteSpace: "pre-line" }}>{toAddress}</div>
               </div>
@@ -186,7 +189,7 @@ export function ShippingLabelModal({ assignment, onClose }: ShippingLabelProps) 
               <div style={{ border: "1px solid #ccc", padding: "5px 8px", marginBottom: "6px", borderRadius: "2px", background: "#fafafa" }}>
                 <div style={{ fontSize: "8px", fontWeight: "bold", textTransform: "uppercase", color: "#888", marginBottom: "2px" }}>Contents</div>
                 <div style={{ fontSize: "10px", color: "#333" }}>
-                  {[wig?.style, wig?.color, wig?.size ? `Size ${wig.size}` : null].filter(Boolean).join(" · ")}
+                  {[(wig?.name ?? wig?.style), wig?.color, wig?.size ? `Size ${wig.size}` : null].filter(Boolean).join(" · ")}
                 </div>
               </div>
 

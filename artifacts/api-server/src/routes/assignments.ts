@@ -10,15 +10,17 @@ const createAssignmentSchema = z.object({
 });
 
 const updateStatusSchema = z.object({
-  status: z.enum(["sold", "returned"]),
+  status: z.enum(["pending", "assigned", "sold", "returned"]),
 });
 
 function mapWig(w: any, status = "assigned") {
   return w ? {
     id: w.id,
+    name: w.name,
     style: w.name,
     color: w.color,
     size: w.size,
+    barcode: w.barcode ?? null,
     costPrice: w.cost !== undefined && w.cost !== null ? parseFloat(w.cost) : null,
     sellingPrice: w.price !== null ? parseFloat(w.price) : null,
     status,
@@ -97,13 +99,13 @@ router.post("/", async (req, res) => {
     .from("assignments")
     .select("id")
     .eq("wig_id", parsed.data.wigId)
-    .eq("status", "active")
+    .in("status", ["active", "pending"])
     .maybeSingle();
   if (existingAssignment) return res.status(400).json({ error: "Wig is already assigned to a seller" });
 
   const { data: newAssignment, error } = await supabase
     .from("assignments")
-    .insert({ wig_id: parsed.data.wigId, seller_id: parsed.data.sellerId, status: "active" })
+    .insert({ wig_id: parsed.data.wigId, seller_id: parsed.data.sellerId, status: "pending" })
     .select("*")
     .single();
 
@@ -122,7 +124,8 @@ router.patch("/:id/status", async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues });
 
   const now = new Date().toISOString();
-  const updateFields: any = { status: parsed.data.status };
+  const dbStatus = parsed.data.status === "assigned" ? "active" : parsed.data.status;
+  const updateFields: any = { status: dbStatus };
   if (parsed.data.status === "sold") updateFields.sold_at = now;
   if (parsed.data.status === "returned") updateFields.returned_at = now;
 

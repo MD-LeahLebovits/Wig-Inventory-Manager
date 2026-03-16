@@ -1,7 +1,8 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Package, Users, Tag, ScanLine, ShoppingCart, RotateCcw, LogOut, Bell } from "lucide-react";
+import { LayoutDashboard, Package, Users, Tag, ScanLine, ShoppingCart, RotateCcw, LogOut, Bell, Clock } from "lucide-react";
 import { useOrder } from "@/context/OrderContext";
+import { useGetAssignments } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -9,6 +10,7 @@ const NAV_ITEMS = [
   { href: "/inventory", label: "Inventory", icon: Package },
   { href: "/sellers", label: "Sellers", icon: Users },
   { href: "/assignments", label: "Assignments", icon: Tag },
+  { href: "/pending", label: "Pending Shipments", icon: Clock },
   { href: "/scan", label: "Scan Wig", icon: ScanLine },
   { href: "/reorder", label: "Reorder Center", icon: RotateCcw },
 ];
@@ -17,6 +19,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const { items } = useOrder();
   const orderCount = items.reduce((s, i) => s + (parseInt(i.quantity) || 0), 0);
+  const { data: allAssignments } = useGetAssignments();
+  const pendingCount = (allAssignments || []).filter((a) => a.status === "pending").length;
 
   return (
     <div className="flex h-screen w-full bg-background overflow-hidden">
@@ -30,6 +34,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div className="text-xs font-semibold text-white/30 uppercase tracking-wider mb-4 px-2">Main Menu</div>
           {NAV_ITEMS.map((item) => {
             const isActive = location === item.href;
+            const badge = item.href === "/pending" && pendingCount > 0 ? pendingCount : null;
             return (
               <Link 
                 key={item.href} 
@@ -41,8 +46,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     : "text-white/60 hover:bg-white/5 hover:text-white"
                 )}
               >
-                <item.icon className={cn("w-5 h-5", isActive ? "text-primary-foreground" : "text-white/40 group-hover:text-primary")} />
-                {item.label}
+                <item.icon className={cn("w-5 h-5 flex-shrink-0", isActive ? "text-primary-foreground" : "text-white/40 group-hover:text-primary")} />
+                <span className="flex-1">{item.label}</span>
+                {badge !== null && (
+                  <span className={cn(
+                    "text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1",
+                    isActive
+                      ? "bg-white/30 text-white"
+                      : "bg-orange-500/80 text-white"
+                  )}>
+                    {badge}
+                  </span>
+                )}
               </Link>
             );
           })}
@@ -80,7 +95,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 flex flex-col min-w-0 bg-[hsl(260,20%,8%)]">
         <header className="h-16 flex-shrink-0 bg-[hsl(260,18%,10%)]/90 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-8 z-10">
           <h2 className="font-display font-semibold text-xl text-white/90">
-            {location === "/order" ? "My Order" : location === "/reorder" ? "Reorder Center" : NAV_ITEMS.find(i => i.href === location)?.label || "Dashboard"}
+            {NAV_ITEMS.find(i => i.href === location)?.label ?? (location === "/order" ? "My Order" : "Dashboard")}
           </h2>
           <div className="flex items-center gap-4">
             <button className="p-2 text-white/40 hover:text-white/80 hover:bg-white/10 rounded-full transition-colors relative">
