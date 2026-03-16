@@ -11,7 +11,6 @@ import {
   type Assignment,
 } from "@workspace/api-client-react";
 import { Layout } from "@/components/Layout";
-import { StatusBadge } from "@/components/StatusBadge";
 import { ShippingLabelModal } from "@/components/ShippingLabelModal";
 import { CourierModal } from "@/components/CourierModal";
 import { useToast } from "@/hooks/use-toast";
@@ -31,34 +30,43 @@ export default function PendingShipments() {
   const [showCourier, setShowCourier] = useState(false);
   const [addressType, setAddressType] = useState<Record<string, AddressType>>({});
 
-  const pending = useMemo(() =>
-    (allAssignments || []).filter((a) => a.status === "pending"),
-    [allAssignments]
-  );
+  const queue = useMemo(() => {
+    const items = (allAssignments || []).filter(
+      (a) => a.status === "pending" || a.status === "assigned"
+    );
+    return [...items].sort((a, b) => {
+      if (a.status === "pending" && b.status !== "pending") return -1;
+      if (a.status !== "pending" && b.status === "pending") return 1;
+      return 0;
+    });
+  }, [allAssignments]);
+
+  const pendingCount = useMemo(() => queue.filter((a) => a.status === "pending").length, [queue]);
 
   const filtered = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    if (!q) return pending;
-    return pending.filter((a) => {
+    if (!q) return queue;
+    return queue.filter((a) => {
       const wigMatch = `${a.wig?.name} ${a.wig?.color} ${a.wig?.size}`.toLowerCase().includes(q);
       const sellerMatch = (a.seller?.name ?? "").toLowerCase().includes(q);
       return wigMatch || sellerMatch;
     });
-  }, [pending, searchQuery]);
+  }, [queue, searchQuery]);
 
-  const allSelected = filtered.length > 0 && filtered.every((a) => selected.has(a.id));
+  const pendingFiltered = useMemo(() => filtered.filter((a) => a.status === "pending"), [filtered]);
+  const allPendingSelected = pendingFiltered.length > 0 && pendingFiltered.every((a) => selected.has(a.id));
 
   function toggleAll() {
-    if (allSelected) {
+    if (allPendingSelected) {
       setSelected((prev) => {
         const next = new Set(prev);
-        filtered.forEach((a) => next.delete(a.id));
+        pendingFiltered.forEach((a) => next.delete(a.id));
         return next;
       });
     } else {
       setSelected((prev) => {
         const next = new Set(prev);
-        filtered.forEach((a) => next.add(a.id));
+        pendingFiltered.forEach((a) => next.add(a.id));
         return next;
       });
     }
@@ -105,14 +113,14 @@ export default function PendingShipments() {
     toast({
       title: failed === 0 ? "Dispatched!" : `${succeeded} dispatched, ${failed} failed`,
       description: failed === 0
-        ? `${succeeded} shipment${succeeded !== 1 ? "s" : ""} marked as assigned.`
+        ? `${succeeded} shipment${succeeded !== 1 ? "s" : ""} marked as dispatched.`
         : "Some updates failed. Please retry.",
     });
   }
 
   const selectedAssignments = useMemo(
-    () => filtered.filter((a) => selected.has(a.id)),
-    [filtered, selected]
+    () => pendingFiltered.filter((a) => selected.has(a.id)),
+    [pendingFiltered, selected]
   );
 
   const hasSelected = selectedAssignments.length > 0;
@@ -129,7 +137,7 @@ export default function PendingShipments() {
             <div>
               <h1 className="text-2xl font-bold text-white">Pending Shipments</h1>
               <p className="text-sm text-white/50 mt-0.5">
-                {pending.length} wig{pending.length !== 1 ? "s" : ""} awaiting dispatch
+                {pendingCount} pending · {queue.length - pendingCount} dispatched
               </p>
             </div>
           </div>
@@ -208,21 +216,22 @@ export default function PendingShipments() {
                     <th className="px-4 py-3 text-left w-10">
                       <input
                         type="checkbox"
-                        checked={allSelected}
+                        checked={allPendingSelected}
                         onChange={toggleAll}
-                        className="w-4 h-4 rounded accent-primary cursor-pointer"
+                        disabled={pendingFiltered.length === 0}
+                        className="w-4 h-4 rounded accent-primary cursor-pointer disabled:opacity-30"
                       />
                     </th>
                     <th className="px-4 py-3 text-left text-white/50 font-medium">Wig / Item</th>
                     <th className="px-4 py-3 text-left text-white/50 font-medium">Seller</th>
                     <th className="px-4 py-3 text-left text-white/50 font-medium">Ship-to Address</th>
                     <th className="px-4 py-3 text-left text-white/50 font-medium">Created</th>
-                    <th className="px-4 py-3 text-left text-white/50 font-medium">Status</th>
                     <th className="px-4 py-3 text-right text-white/50 font-medium">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
                   {filtered.map((a) => {
+                    const isPending = a.status === "pending";
                     const addrType = addressType[a.id] ?? "work";
                     const addr = getAddress(a);
                     const isChecked = selected.has(a.id);
@@ -230,15 +239,26 @@ export default function PendingShipments() {
                     return (
                       <tr
                         key={a.id}
-                        className={`hover:bg-white/[0.02] transition-colors ${isChecked ? "bg-primary/5" : ""}`}
+                        className={`transition-colors ${
+                          isPending
+                            ? isChecked
+                              ? "bg-primary/5 hover:bg-primary/8"
+                              : "hover:bg-white/[0.02]"
+                            : "opacity-70 hover:opacity-90 hover:bg-white/[0.015]"
+                        }`}
                       >
+                        {/* Checkbox — only for pending */}
                         <td className="px-4 py-3">
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() => toggleOne(a.id)}
-                            className="w-4 h-4 rounded accent-primary cursor-pointer"
-                          />
+                          {isPending ? (
+                            <input
+                              type="checkbox"
+                              checked={isChecked}
+                              onChange={() => toggleOne(a.id)}
+                              className="w-4 h-4 rounded accent-primary cursor-pointer"
+                            />
+                          ) : (
+                            <span className="w-4 h-4 block" />
+                          )}
                         </td>
 
                         <td className="px-4 py-3">
@@ -257,9 +277,7 @@ export default function PendingShipments() {
                         <td className="px-4 py-3">
                           {a.seller ? (
                             <div>
-                              <p className="font-medium text-white">
-                                {a.seller.name}
-                              </p>
+                              <p className="font-medium text-white">{a.seller.name}</p>
                               {a.seller.phone && (
                                 <p className="text-xs text-white/40 mt-0.5">{a.seller.phone}</p>
                               )}
@@ -295,10 +313,6 @@ export default function PendingShipments() {
                         </td>
 
                         <td className="px-4 py-3">
-                          <StatusBadge status={a.status} />
-                        </td>
-
-                        <td className="px-4 py-3">
                           <div className="flex items-center gap-2 justify-end flex-wrap">
                             <button
                               onClick={() => setLabelTarget(a)}
@@ -307,14 +321,22 @@ export default function PendingShipments() {
                               <Printer className="w-3.5 h-3.5" />
                               Label
                             </button>
-                            <button
-                              onClick={() => handleMarkDispatched([a.id])}
-                              disabled={updateStatus.isPending}
-                              className="px-3 py-1.5 bg-emerald-900/30 text-emerald-300 border border-emerald-800/40 hover:bg-emerald-900/50 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
-                            >
-                              <CheckCircle className="w-3.5 h-3.5" />
-                              Dispatched
-                            </button>
+
+                            {isPending ? (
+                              <button
+                                onClick={() => handleMarkDispatched([a.id])}
+                                disabled={updateStatus.isPending}
+                                className="px-3 py-1.5 bg-emerald-900/30 text-emerald-300 border border-emerald-800/40 hover:bg-emerald-900/50 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                              >
+                                <CheckCircle className="w-3.5 h-3.5" />
+                                Dispatched
+                              </button>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-900/20 text-emerald-400 border border-emerald-800/30">
+                                <CheckCircle className="w-3.5 h-3.5" />
+                                Dispatched
+                              </span>
+                            )}
                           </div>
                         </td>
                       </tr>

@@ -47,6 +47,9 @@ export function ShippingLabelModal({ assignment, onClose }: ShippingLabelProps) 
   const toAddress = addrType === "work" ? seller?.workAddress : seller?.homeAddress;
   const tracking = generateTrackingNumber(assignment.id);
 
+  const deliveryUrl = `${window.location.origin}/api/assignments/${assignment.id}/deliver`;
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(deliveryUrl)}&size=80x80&format=png&margin=0`;
+
   const handlePrint = () => {
     const labelHtml = labelRef.current?.innerHTML ?? "";
     const win = window.open("", "_blank", "width=600,height=500");
@@ -185,11 +188,18 @@ export function ShippingLabelModal({ assignment, onClose }: ShippingLabelProps) 
                 <div style={{ fontFamily: "monospace", fontWeight: "bold", fontSize: "11px", letterSpacing: "2px" }}>{tracking}</div>
               </div>
 
-              {/* Wig detail */}
-              <div style={{ border: "1px solid #ccc", padding: "5px 8px", marginBottom: "6px", borderRadius: "2px", background: "#fafafa" }}>
-                <div style={{ fontSize: "8px", fontWeight: "bold", textTransform: "uppercase", color: "#888", marginBottom: "2px" }}>Contents</div>
-                <div style={{ fontSize: "10px", color: "#333" }}>
-                  {[(wig?.name ?? wig?.style), wig?.color, wig?.size ? `Size ${wig.size}` : null].filter(Boolean).join(" · ")}
+              {/* Wig detail + QR side by side */}
+              <div style={{ display: "flex", gap: "6px", marginBottom: "6px" }}>
+                <div style={{ flex: 1, border: "1px solid #ccc", padding: "5px 8px", borderRadius: "2px", background: "#fafafa" }}>
+                  <div style={{ fontSize: "8px", fontWeight: "bold", textTransform: "uppercase", color: "#888", marginBottom: "2px" }}>Contents</div>
+                  <div style={{ fontSize: "10px", color: "#333" }}>
+                    {[(wig?.name ?? wig?.style), wig?.color, wig?.size ? `Size ${wig.size}` : null].filter(Boolean).join(" · ")}
+                  </div>
+                </div>
+                {/* Delivery QR */}
+                <div style={{ border: "1.5px solid #000", padding: "5px 6px", borderRadius: "2px", background: "#fff", display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", flexShrink: 0 }}>
+                  <img src={qrUrl} alt="Delivery QR" width={64} height={64} style={{ display: "block" }} />
+                  <div style={{ fontSize: "7px", fontWeight: "bold", textTransform: "uppercase", color: "#555", letterSpacing: "0.3px", textAlign: "center" }}>Scan on Receipt</div>
                 </div>
               </div>
 

@@ -146,6 +146,57 @@ router.patch("/:id/status", async (req, res) => {
   res.json(mapAssignment({ ...updated, wigs: wigRow, sellers: sellerRow }));
 });
 
+router.get("/:id/deliver", async (req, res) => {
+  const id = req.params.id;
+
+  const { data: updated } = await supabase
+    .from("assignments")
+    .update({ status: "active" })
+    .eq("id", id)
+    .eq("status", "pending")
+    .select("*")
+    .single();
+
+  const alreadyDelivered = !updated;
+
+  const page = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${alreadyDelivered ? "Already Received" : "Delivery Confirmed"} — natureal Paris</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0d0a1a; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card { background: #1a1530; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 40px 32px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+  .icon { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-size: 36px; }
+  .icon-success { background: rgba(52,211,153,0.15); border: 2px solid rgba(52,211,153,0.4); }
+  .icon-info { background: rgba(196,181,253,0.15); border: 2px solid rgba(196,181,253,0.4); }
+  h1 { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+  p { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.6; }
+  .brand { margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; color: rgba(255,255,255,0.3); letter-spacing: 0.5px; }
+  .tracking { margin-top: 18px; background: rgba(255,255,255,0.05); border-radius: 10px; padding: 12px 16px; font-size: 12px; color: rgba(255,255,255,0.4); }
+  .tracking code { font-family: monospace; color: rgba(196,181,253,0.8); letter-spacing: 1px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon ${alreadyDelivered ? "icon-info" : "icon-success"}">${alreadyDelivered ? "📦" : "✅"}</div>
+    <h1>${alreadyDelivered ? "Already Received" : "Delivery Confirmed!"}</h1>
+    <p>${alreadyDelivered
+      ? "This package has already been marked as received. No further action needed."
+      : "Thank you! Your package has been marked as received. The sender has been notified."}</p>
+    <div class="tracking">
+      Reference: <code>${id.slice(0, 8).toUpperCase()}</code>
+    </div>
+    <div class="brand">natureal Paris · It's All About Hair</div>
+  </div>
+</body>
+</html>`;
+
+  res.type("html").send(page);
+});
+
 router.delete("/:id", async (req, res) => {
   const { error } = await supabase.from("assignments").delete().eq("id", req.params.id);
   if (error) return res.status(500).json({ error: error.message });
