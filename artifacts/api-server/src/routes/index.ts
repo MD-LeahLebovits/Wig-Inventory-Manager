@@ -8,6 +8,7 @@ import stockRouter from "./stock";
 import trackingRouter from "./tracking";
 import uberRouter from "./uber";
 import chatRouter from "./chat";
+import wigRequestsRouter from "./wig-requests";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use("/stock", stockRouter);
 router.use("/tracking", trackingRouter);
 router.use("/uber", uberRouter);
 router.use("/chat", chatRouter);
+router.use("/wig-requests", wigRequestsRouter);
 
 export default router;

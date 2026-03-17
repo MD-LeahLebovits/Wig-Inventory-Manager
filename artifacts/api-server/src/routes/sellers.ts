@@ -51,6 +51,56 @@ router.post("/", async (req, res) => {
   res.status(201).json(mapSeller(data));
 });
 
+router.get("/:id/assignments", async (req, res) => {
+  const sellerId = req.params.id;
+  const statusParam = req.query.status as string | undefined;
+
+  let query = supabase
+    .from("assignments")
+    .select("*")
+    .eq("seller_id", sellerId)
+    .order("assigned_at", { ascending: false });
+
+  if (statusParam) {
+    const statuses = statusParam.split(",").map((s) => (s === "assigned" ? "active" : s));
+    query = (query as any).in("status", statuses);
+  }
+
+  const { data: assignments, error } = await query;
+  if (error) return res.status(500).json({ error: error.message });
+
+  const wigIds = [...new Set((assignments ?? []).map((a: any) => a.wig_id).filter(Boolean))];
+  const [{ data: wigsData }, { data: sellerRow }] = await Promise.all([
+    wigIds.length ? supabase.from("wigs").select("*").in("id", wigIds) : Promise.resolve({ data: [] }),
+    supabase.from("sellers").select("*").eq("id", sellerId).single(),
+  ]);
+
+  const wigsMap = Object.fromEntries((wigsData ?? []).map((w: any) => [w.id, w]));
+
+  function mapWig(w: any, status = "assigned") {
+    return w ? {
+      id: w.id, name: w.name, style: w.name, color: w.color, size: w.size,
+      barcode: w.barcode ?? null,
+      costPrice: w.cost != null ? parseFloat(w.cost) : null,
+      sellingPrice: w.price != null ? parseFloat(w.price) : null,
+      status, createdAt: w.created_at,
+    } : undefined;
+  }
+  function mapSeller(s: any) {
+    if (!s) return undefined;
+    return { id: s.id, name: [s.first_name, s.last_name].filter(Boolean).join(" "), contactInfo: [s.phone_1, s.phone_2, s.email].filter(Boolean).join(" | "), createdAt: s.created_at };
+  }
+  function mapAssignment(a: any) {
+    const status = a.status === "active" ? "assigned" : a.status;
+    return { id: a.id, wigId: a.wig_id, sellerId: a.seller_id, status, assignedAt: a.assigned_at, updatedAt: a.dispatched_at ?? a.sold_at ?? a.returned_at ?? a.assigned_at, wig: mapWig(a.wigs, status), seller: mapSeller(a.sellers) };
+  }
+
+  const result = (assignments ?? []).map((a: any) =>
+    mapAssignment({ ...a, wigs: wigsMap[a.wig_id] ?? null, sellers: sellerRow })
+  );
+  res.json(result);
+});
+
 router.delete("/:id", async (req, res) => {
   const { error } = await supabase.from("sellers").delete().eq("id", req.params.id);
   if (error) return res.status(500).json({ error: error.message });

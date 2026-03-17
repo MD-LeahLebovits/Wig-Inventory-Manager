@@ -5,6 +5,7 @@ import { useOrder } from "@/context/OrderContext";
 import { useGetAssignments } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 import { ChatBot } from "@/components/ChatBot";
+import { useAuth } from "@/context/AuthContext";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [chatOpen, setChatOpen] = useState(false);
+  const { logout } = useAuth();
   const { items } = useOrder();
   const orderCount = items.reduce((s, i) => s + (parseInt(i.quantity) || 0), 0);
   const { data: allAssignments } = useGetAssignments();
@@ -113,7 +115,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </button>
 
           {/* Sign Out */}
-          <button className="flex items-center gap-3 px-3 py-2.5 w-full rounded-xl text-sm font-medium text-white/50 hover:bg-white/5 hover:text-red-400 transition-colors group">
+          <button
+            onClick={logout}
+            className="flex items-center gap-3 px-3 py-2.5 w-full rounded-xl text-sm font-medium text-white/50 hover:bg-white/5 hover:text-red-400 transition-colors group"
+          >
             <LogOut className="w-5 h-5 text-white/40 group-hover:text-red-400" />
             Sign out
           </button>
