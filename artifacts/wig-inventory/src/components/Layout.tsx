@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Package, Users, Tag, ScanLine, RotateCcw, LogOut, Bell, Clock, Send, ShoppingCart, Sparkles } from "lucide-react";
+import { LayoutDashboard, Package, Users, Tag, ScanLine, RotateCcw, LogOut, Bell, Clock, Send, ShoppingCart, Sparkles, ClipboardList } from "lucide-react";
 import { useOrder } from "@/context/OrderContext";
 import { useGetAssignments } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   { href: "/dispatched", label: "Dispatched", icon: Send },
   { href: "/scan", label: "Scan Wig", icon: ScanLine },
   { href: "/reorder", label: "Reorder Center", icon: RotateCcw },
+  { href: "/requests", label: "Wig Requests", icon: ClipboardList },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -27,6 +28,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const { data: allAssignments } = useGetAssignments();
   const pendingCount = (allAssignments || []).filter((a) => a.status === "pending").length;
   const dispatchedCount = (allAssignments || []).filter((a) => a.status === "dispatched").length;
+
+  const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const [wigRequestCount, setWigRequestCount] = useState(0);
+  React.useEffect(() => {
+    fetch(`${API_BASE}/api/wig-requests`)
+      .then((r) => r.json())
+      .then((d: any[]) => setWigRequestCount(d.filter((r) => r.status === "pending").length))
+      .catch(() => {});
+    const interval = setInterval(() => {
+      fetch(`${API_BASE}/api/wig-requests`)
+        .then((r) => r.json())
+        .then((d: any[]) => setWigRequestCount(d.filter((r) => r.status === "pending").length))
+        .catch(() => {});
+    }, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <div className="flex h-screen w-full bg-background overflow-hidden">
@@ -43,6 +60,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             const badge =
               item.href === "/pending" && pendingCount > 0 ? { count: pendingCount, color: "bg-orange-500/80" } :
               item.href === "/dispatched" && dispatchedCount > 0 ? { count: dispatchedCount, color: "bg-blue-500/80" } :
+              item.href === "/requests" && wigRequestCount > 0 ? { count: wigRequestCount, color: "bg-amber-500/80" } :
               null;
             return (
               <Link 
