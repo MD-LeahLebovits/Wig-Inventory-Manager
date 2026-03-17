@@ -9,7 +9,6 @@ import {
   getGetDashboardStatsQueryKey
 } from "@workspace/api-client-react";
 import { formatDate } from "@/lib/utils";
-import { Layout } from "@/components/Layout";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/hooks/use-toast";
 
@@ -190,7 +189,7 @@ export default function Sellers() {
   };
 
   return (
-    <Layout>
+    <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-display font-bold text-white/90">Sellers Directory</h1>
@@ -377,6 +376,6 @@ export default function Sellers() {
           </div>
         </form>
       </Modal>
-    </Layout>
+    </>
   );
 }

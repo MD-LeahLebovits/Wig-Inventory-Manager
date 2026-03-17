@@ -11,7 +11,6 @@ import {
   getGetDashboardStatsQueryKey,
   type Assignment,
 } from "@workspace/api-client-react";
-import { Layout } from "@/components/Layout";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -417,7 +416,6 @@ export default function Dispatched() {
   }
 
   return (
-    <Layout>
       <div className="space-y-5">
         {/* Header */}
         <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -577,6 +575,5 @@ export default function Dispatched() {
           )}
         </div>
       </div>
-    </Layout>
   );
 }

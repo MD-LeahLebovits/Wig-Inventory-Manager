@@ -5,7 +5,6 @@ import {
   RotateCcw, UserPlus, Package, X, RefreshCw, PackagePlus
 } from "lucide-react";
 import { useGetSellers, useCreateAssignment, useUpdateAssignmentStatus } from "@workspace/api-client-react";
-import { Layout } from "@/components/Layout";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/hooks/use-toast";
 import { formatDate } from "@/lib/utils";
@@ -211,7 +210,7 @@ export default function Scan() {
   const inputClass = "w-full px-4 py-2.5 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all";
 
   return (
-    <Layout>
+    <>
       <div className="mb-8">
         <h1 className="text-2xl font-display font-bold text-white/90">Scan Wig</h1>
         <p className="text-white/50 mt-1">Scan a barcode to add, assign, or return a wig.</p>
@@ -494,6 +493,6 @@ export default function Scan() {
           </div>
         )}
       </div>
-    </Layout>
+    </>
   );
 }

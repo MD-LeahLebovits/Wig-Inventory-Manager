@@ -10,7 +10,6 @@ import {
   getGetDashboardStatsQueryKey,
   type Assignment,
 } from "@workspace/api-client-react";
-import { Layout } from "@/components/Layout";
 import { ShippingLabelModal } from "@/components/ShippingLabelModal";
 import { CourierModal } from "@/components/CourierModal";
 import { UberBookingModal } from "@/components/UberBookingModal";
@@ -251,7 +250,7 @@ export default function PendingShipments() {
   const hasSelected = selectedAssignments.length > 0;
 
   return (
-    <Layout>
+    <>
       <div className="space-y-5">
         {/* Header */}
         <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -476,6 +475,6 @@ export default function PendingShipments() {
           onDispatched={handleUberDispatched}
         />
       )}
-    </Layout>
+    </>
   );
 }

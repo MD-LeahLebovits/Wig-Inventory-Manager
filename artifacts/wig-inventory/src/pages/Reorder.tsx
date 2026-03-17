@@ -3,7 +3,6 @@ import {
   ShoppingCart, AlertTriangle, Package, Users, X, RefreshCw, Search, SlidersHorizontal, Check
 } from "lucide-react";
 import { useOrder } from "@/context/OrderContext";
-import { Layout } from "@/components/Layout";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -487,7 +486,6 @@ export default function Reorder() {
   });
 
   return (
-    <Layout>
     <div className="space-y-6">
       {assignmentPanel && (
         <AssignmentsPanel
@@ -665,6 +663,5 @@ export default function Reorder() {
         </div>
       )}
     </div>
-    </Layout>
   );
 }

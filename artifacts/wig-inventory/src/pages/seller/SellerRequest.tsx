@@ -119,11 +119,12 @@ export default function SellerRequest() {
               <select
                 value={form.wigType}
                 onChange={(e) => setForm((f) => ({ ...f, wigType: e.target.value }))}
-                className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm outline-none focus:border-primary/50 transition-colors"
+                style={{ backgroundColor: "hsl(285,25%,12%)", color: "white" }}
+                className="w-full px-3 py-2.5 rounded-xl border border-white/10 text-sm outline-none focus:border-primary/50 transition-colors"
               >
-                <option value="">Any style</option>
+                <option value="" style={{ backgroundColor: "hsl(285,25%,12%)" }}>Any style</option>
                 {styles.map((s) => (
-                  <option key={s} value={s}>{s}</option>
+                  <option key={s} value={s} style={{ backgroundColor: "hsl(285,25%,12%)" }}>{s}</option>
                 ))}
               </select>
             </div>
@@ -136,11 +137,12 @@ export default function SellerRequest() {
               <select
                 value={form.color}
                 onChange={(e) => setForm((f) => ({ ...f, color: e.target.value }))}
-                className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm outline-none focus:border-primary/50 transition-colors"
+                style={{ backgroundColor: "hsl(285,25%,12%)", color: "white" }}
+                className="w-full px-3 py-2.5 rounded-xl border border-white/10 text-sm outline-none focus:border-primary/50 transition-colors"
               >
-                <option value="">Any color</option>
+                <option value="" style={{ backgroundColor: "hsl(285,25%,12%)" }}>Any color</option>
                 {colors.map((c) => (
-                  <option key={c} value={c}>{c}</option>
+                  <option key={c} value={c} style={{ backgroundColor: "hsl(285,25%,12%)" }}>{c}</option>
                 ))}
               </select>
             </div>
@@ -153,11 +155,12 @@ export default function SellerRequest() {
               <select
                 value={form.size}
                 onChange={(e) => setForm((f) => ({ ...f, size: e.target.value }))}
-                className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm outline-none focus:border-primary/50 transition-colors"
+                style={{ backgroundColor: "hsl(285,25%,12%)", color: "white" }}
+                className="w-full px-3 py-2.5 rounded-xl border border-white/10 text-sm outline-none focus:border-primary/50 transition-colors"
               >
-                <option value="">Any size</option>
+                <option value="" style={{ backgroundColor: "hsl(285,25%,12%)" }}>Any size</option>
                 {sizes.map((s) => (
-                  <option key={s} value={s}>{s}</option>
+                  <option key={s} value={s} style={{ backgroundColor: "hsl(285,25%,12%)" }}>{s}</option>
                 ))}
               </select>
             </div>

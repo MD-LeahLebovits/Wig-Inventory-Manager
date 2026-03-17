@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { ShoppingCart, Trash2, Printer, X, PackageOpen, ChevronRight } from "lucide-react";
 import { useOrder } from "@/context/OrderContext";
-import { Layout } from "@/components/Layout";
 
 interface OrderForm {
   supplierName: string;
@@ -157,7 +156,6 @@ export default function Order() {
 
   if (items.length === 0) {
     return (
-      <Layout>
       <div className="space-y-6">
         <div>
           <h1 className="font-display text-3xl font-bold text-primary">My Order</h1>
@@ -171,12 +169,10 @@ export default function Order() {
           <p className="text-white/25 text-sm">Go to the Reorder Center and click "Add to Order" on any wig you need</p>
         </div>
       </div>
-      </Layout>
     );
   }
 
   return (
-    <Layout>
     <div className="space-y-6">
       {showPreview && (
         <PurchaseOrderPreview
@@ -336,6 +332,5 @@ export default function Order() {
         </div>
       )}
     </div>
-    </Layout>
   );
 }

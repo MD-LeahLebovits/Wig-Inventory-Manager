@@ -13,7 +13,6 @@ import {
   getGetDashboardStatsQueryKey,
 } from "@workspace/api-client-react";
 import { formatDate } from "@/lib/utils";
-import { Layout } from "@/components/Layout";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Modal } from "@/components/Modal";
 import { useToast } from "@/hooks/use-toast";
@@ -133,7 +132,7 @@ export default function Assignments() {
   const selectClass = "w-full px-3 py-2 rounded-xl border border-white/10 bg-[hsl(285,18%,15%)] text-white/80 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none text-sm transition-all appearance-none cursor-pointer";
 
   return (
-    <Layout>
+    <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-display font-bold text-white/90">Assignments</h1>
@@ -424,7 +423,6 @@ export default function Assignments() {
           </div>
         </form>
       </Modal>
-
-    </Layout>
+    </>
   );
 }

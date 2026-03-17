@@ -2,7 +2,6 @@ import React from "react";
 import { Package, DollarSign, TrendingUp, Tags, Loader2 } from "lucide-react";
 import { useGetDashboardStats } from "@workspace/api-client-react";
 import { formatCurrency } from "@/lib/utils";
-import { Layout } from "@/components/Layout";
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend
@@ -48,21 +47,17 @@ export default function Dashboard() {
 
   if (isLoading) {
     return (
-      <Layout>
         <div className="flex items-center justify-center h-64">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
-      </Layout>
     );
   }
 
   if (error || !stats) {
     return (
-      <Layout>
         <div className="p-6 bg-red-900/40 text-red-300 rounded-xl border border-red-800/50">
           Failed to load dashboard stats.
         </div>
-      </Layout>
     );
   }
 
@@ -94,7 +89,7 @@ export default function Dashboard() {
   };
 
   return (
-    <Layout>
+    <>
       <div className="mb-8">
         <h1 className="text-2xl font-display font-bold text-white/90">Overview</h1>
         <p className="text-white/50 mt-1">Track your inventory health and sales performance.</p>
@@ -202,6 +197,6 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
-    </Layout>
+    </>
   );
 }
