@@ -24,6 +24,7 @@ import NotFound from "@/pages/not-found";
 import SellerInventory from "@/pages/seller/SellerInventory";
 import SellerIncoming from "@/pages/seller/SellerIncoming";
 import SellerRequest from "@/pages/seller/SellerRequest";
+import SellerRecalls from "@/pages/seller/SellerRecalls";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -61,6 +62,7 @@ function SellerRouter() {
         <Route path="/seller" component={SellerInventory} />
         <Route path="/seller/incoming" component={SellerIncoming} />
         <Route path="/seller/request" component={SellerRequest} />
+        <Route path="/seller/recalls" component={SellerRecalls} />
         <Route path="/" component={SellerInventory} />
         <Route component={SellerInventory} />
       </Switch>

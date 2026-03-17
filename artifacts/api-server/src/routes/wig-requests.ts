@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import { Pool } from "pg";
+import { supabase } from "../lib/supabase";
 import { z } from "zod";
 
 const router: IRouter = Router();
@@ -73,6 +74,88 @@ router.post("/", async (req, res) => {
     status: r.status,
     createdAt: r.created_at,
   });
+});
+
+router.get("/:id/check-stock", async (req, res) => {
+  const { rows } = await pool.query(
+    "SELECT * FROM wig_requests WHERE id=$1",
+    [req.params.id]
+  );
+  const request = rows[0];
+  if (!request) return res.status(404).json({ error: "Not found" });
+
+  const { wig_type, color, size } = request;
+
+  let wigsQuery = supabase
+    .from("wigs")
+    .select("id, name, color, size, barcode");
+
+  if (wig_type) wigsQuery = wigsQuery.ilike("name", `%${wig_type}%`);
+  if (color) wigsQuery = wigsQuery.ilike("color", `%${color}%`);
+  if (size) wigsQuery = wigsQuery.eq("size", size);
+
+  const { data: wigs, error: wigsError } = await wigsQuery.limit(20);
+  if (wigsError) return res.status(500).json({ error: wigsError.message });
+  if (!wigs || wigs.length === 0) return res.json({ available: [], assigned: [] });
+
+  const wigIds = wigs.map((w) => w.id);
+
+  const { data: assignments, error: assignError } = await supabase
+    .from("assignments")
+    .select("id, wig_id, seller_id, status")
+    .in("wig_id", wigIds)
+    .eq("status", "active");
+
+  if (assignError) return res.status(500).json({ error: assignError.message });
+
+  const sellerIds = [...new Set((assignments ?? []).map((a) => a.seller_id))];
+  let sellerMap: Record<string, string> = {};
+
+  if (sellerIds.length > 0) {
+    const { data: sellers } = await supabase
+      .from("sellers")
+      .select("id, first_name, last_name")
+      .in("id", sellerIds);
+
+    for (const s of sellers ?? []) {
+      sellerMap[s.id] = [s.first_name, s.last_name].filter(Boolean).join(" ");
+    }
+  }
+
+  const assignedWigIds = new Set((assignments ?? []).map((a) => a.wig_id));
+  const assignmentByWigId: Record<string, any> = {};
+  for (const a of assignments ?? []) {
+    assignmentByWigId[a.wig_id] = a;
+  }
+
+  const available: any[] = [];
+  const assigned: any[] = [];
+
+  for (const wig of wigs) {
+    if (assignedWigIds.has(wig.id)) {
+      const a = assignmentByWigId[wig.id];
+      assigned.push({
+        wigId: wig.id,
+        style: wig.name,
+        color: wig.color,
+        size: wig.size,
+        barcode: wig.barcode,
+        assignmentId: a.id,
+        sellerId: a.seller_id,
+        sellerName: sellerMap[a.seller_id] ?? "Unknown Seller",
+      });
+    } else {
+      available.push({
+        wigId: wig.id,
+        style: wig.name,
+        color: wig.color,
+        size: wig.size,
+        barcode: wig.barcode,
+      });
+    }
+  }
+
+  res.json({ available, assigned });
 });
 
 router.patch("/:id/status", async (req, res) => {
