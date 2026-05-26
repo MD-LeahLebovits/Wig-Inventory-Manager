@@ -10,6 +10,7 @@ import uberRouter from "./uber";
 import chatRouter from "./chat";
 import wigRequestsRouter from "./wig-requests";
 import recallRequestsRouter from "./recall-requests";
+import shipmentsRouter from "./shipments";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use("/uber", uberRouter);
 router.use("/chat", chatRouter);
 router.use("/wig-requests", wigRequestsRouter);
 router.use("/recall-requests", recallRequestsRouter);
+router.use("/shipments", shipmentsRouter);
 
 export default router;

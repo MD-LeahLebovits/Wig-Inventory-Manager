@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { BrowserMultiFormatReader, NotFoundException } from "@zxing/library";
 import {
   Loader2, Camera, CameraOff, ScanLine, CheckCircle,
-  RotateCcw, UserPlus, Package, X, RefreshCw, PackagePlus
+  RotateCcw, UserPlus, Package, X, RefreshCw, PackagePlus, PackageCheck
 } from "lucide-react";
 import { useGetSellers, useCreateAssignment, useUpdateAssignmentStatus } from "@workspace/api-client-react";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -61,11 +61,22 @@ async function createWig(data: RegisterForm & { barcode: string }): Promise<Scan
   return res.json();
 }
 
+type IncomingItem = {
+  id: number;
+  shipment_id: number;
+  barcode: string;
+  style: string;
+  color: string;
+  size: string;
+  selling_price: string | null;
+};
+
 type Phase =
   | { kind: "idle" }
   | { kind: "scanning" }
   | { kind: "loading"; barcode: string }
   | { kind: "not_found"; barcode: string }
+  | { kind: "incoming"; item: IncomingItem }
   | { kind: "register"; barcode: string }
   | { kind: "result"; wig: ScanResult }
   | { kind: "success"; message: string; wig?: ScanResult };
@@ -95,6 +106,15 @@ export default function Scan() {
     try {
       const wig = await lookupBarcode(barcode.trim());
       if (!wig) {
+        // Check if this barcode belongs to a pre-registered shipment
+        const shipRes = await fetch(`${BASE}/api/shipments/barcode/${encodeURIComponent(barcode.trim())}`);
+        if (shipRes.ok) {
+          const item: IncomingItem = await shipRes.json();
+          if (!item.received_at) {
+            setPhase({ kind: "incoming", item });
+            return;
+          }
+        }
         setPhase({ kind: "not_found", barcode });
       } else {
         setPhase({ kind: "result", wig });
@@ -276,6 +296,84 @@ export default function Scan() {
           <div className="bg-[hsl(285,18%,11%)] border border-white/10 rounded-2xl shadow-sm shadow-black/40 p-8 flex flex-col items-center gap-3 text-white/50">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
             <p>Looking up <span className="font-mono font-semibold text-white/80">{phase.barcode}</span>…</p>
+          </div>
+        )}
+
+        {/* Incoming shipment wig — Receive into Inventory */}
+        {phase.kind === "incoming" && (
+          <div className="bg-[hsl(285,18%,11%)] border border-primary/30 rounded-2xl shadow-sm shadow-black/40 overflow-hidden">
+            <div className="px-6 py-4 border-b border-primary/20 flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-primary/15">
+                <PackageCheck className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <p className="font-semibold text-white/90">Incoming Shipment Wig</p>
+                <p className="text-sm text-white/50 mt-0.5">This barcode is pre-registered — tap to receive it into inventory</p>
+              </div>
+              <button onClick={reset} className="ml-auto p-1.5 rounded-lg text-white/40 hover:bg-white/10 transition-colors">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="px-6 py-4 space-y-3">
+              <div className="grid grid-cols-3 gap-3 bg-white/5 rounded-xl p-4 border border-white/5">
+                <div>
+                  <p className="text-xs text-white/40 mb-1">Style</p>
+                  <p className="font-semibold text-white/90 text-sm">{phase.item.style}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-white/40 mb-1">Color</p>
+                  <p className="font-semibold text-white/90 text-sm">{phase.item.color}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-white/40 mb-1">Size</p>
+                  <p className="font-semibold text-white/90 text-sm">{phase.item.size}</p>
+                </div>
+              </div>
+              <p className="text-xs text-white/40 font-mono">Barcode: {phase.item.barcode}</p>
+              {!phase.item.selling_price && (
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium text-white/70">Selling Price ($) <span className="text-red-400">*</span></label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="Enter selling price"
+                    value={registerForm.sellingPrice}
+                    onChange={e => setRegisterForm(f => ({ ...f, sellingPrice: e.target.value }))}
+                    className={inputClass}
+                  />
+                </div>
+              )}
+              <button
+                disabled={isSaving || (!phase.item.selling_price && !registerForm.sellingPrice)}
+                onClick={async () => {
+                  setIsSaving(true);
+                  const item = phase.item;
+                  try {
+                    const price = item.selling_price ? parseFloat(item.selling_price) : parseFloat(registerForm.sellingPrice);
+                    const res = await fetch(`${BASE}/api/shipments/${item.shipment_id}/receive/${item.id}`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ sellingPrice: price }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error ?? "Failed to receive");
+                    setPhase({
+                      kind: "success",
+                      message: `"${item.style}" has been received and added to inventory.`,
+                    });
+                  } catch (err: any) {
+                    toast({ title: "Failed to receive wig", description: err.message, variant: "destructive" });
+                  } finally {
+                    setIsSaving(false);
+                  }
+                }}
+                className="w-full py-2.5 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <PackageCheck className="w-4 h-4" />}
+                Receive into Inventory
+              </button>
+            </div>
           </div>
         )}
 

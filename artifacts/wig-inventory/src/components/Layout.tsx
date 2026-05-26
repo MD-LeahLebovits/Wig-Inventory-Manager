@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Package, Users, Tag, ScanLine, RotateCcw, LogOut, Bell, Clock, Send, ShoppingCart, Sparkles, ClipboardList } from "lucide-react";
+import { LayoutDashboard, Package, Users, Tag, ScanLine, RotateCcw, LogOut, Bell, Clock, Send, ShoppingCart, Sparkles, ClipboardList, Barcode } from "lucide-react";
 import { useOrder } from "@/context/OrderContext";
 import { useGetAssignments } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { href: "/pending", label: "Pending Shipments", icon: Clock },
   { href: "/dispatched", label: "Dispatched", icon: Send },
   { href: "/scan", label: "Scan Wig", icon: ScanLine },
+  { href: "/shipments", label: "Incoming Shipments", icon: Barcode },
   { href: "/reorder", label: "Reorder Center", icon: RotateCcw },
   { href: "/requests", label: "Wig Requests", icon: ClipboardList },
 ];
@@ -147,7 +148,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 flex flex-col min-w-0 bg-[hsl(285,22%,7%)]">
         <header className="h-16 flex-shrink-0 bg-[hsl(285,18%,10%)]/90 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-8 z-10">
           <h2 className="font-display font-semibold text-xl text-white/90">
-            {NAV_ITEMS.find(i => i.href === location)?.label ?? (location === "/order" ? "My Order" : "Dashboard")}
+            {NAV_ITEMS.find(i => i.href === location)?.label ?? (location === "/order" ? "My Order" : location === "/shipments" ? "Incoming Shipments" : "Dashboard")}
           </h2>
           <div className="flex items-center gap-4">
             <button className="p-2 text-white/40 hover:text-white/80 hover:bg-white/10 rounded-full transition-colors relative">

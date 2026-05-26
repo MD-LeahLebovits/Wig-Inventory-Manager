@@ -19,6 +19,7 @@ import Scan from "@/pages/Scan";
 import Reorder from "@/pages/Reorder";
 import Order from "@/pages/Order";
 import WigRequests from "@/pages/WigRequests";
+import Shipments from "@/pages/Shipments";
 import NotFound from "@/pages/not-found";
 
 import SellerInventory from "@/pages/seller/SellerInventory";
@@ -49,6 +50,7 @@ function AdminRouter() {
         <Route path="/reorder" component={Reorder} />
         <Route path="/order" component={Order} />
         <Route path="/requests" component={WigRequests} />
+        <Route path="/shipments" component={Shipments} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
